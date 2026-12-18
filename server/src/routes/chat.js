@@ -221,23 +221,81 @@ function stripMarkdown(text) {
     .trim();
 }
 
-function buildLocalKbFallback(query, scope) {
+const LOCALIZED_MESSAGES = {
+  en: {
+    callback: "Please share your details below and an NSIC representative will get back to you.",
+    callbackTitle: "Request Callback from NSIC",
+    outOfScope: "I can only help with information from NSIC (National Small Industries Corporation Ltd.), such as MSME schemes, SPRS registration, Raw Material Assistance, MSME Global Mart, NTSC training centres, tenders, and office contacts.",
+    noSource: "I couldn't find verified information about that in NSIC's available website data. Try asking about an NSIC scheme, SPRS, financing, marketing services, or NTSC training centres.",
+    kbHeader: (title) => `Here is the official NSIC information for **${title}**:`,
+    sourceLabel: "Official page",
+    suggestions: ["What is SPRS?", "Raw Material Assistance", "NTSC Training Centres"],
+  },
+  hi: {
+    callback: "कृपया नीचे अपना विवरण साझा करें और NSIC प्रतिनिधि आपसे संपर्क करेंगे।",
+    callbackTitle: "NSIC से कॉलबैक का अनुरोध करें",
+    outOfScope: "मैं केवल NSIC (राष्ट्रीय लघु उद्योग निगम लिमिटेड) से संबंधित जानकारी में मदद कर सकता हूँ, जैसे MSME योजनाएं, SPRS पंजीकरण, कच्चा माल सहायता, MSME ग्लोबल मार्ट, NTSC प्रशिक्षण केंद्र, टेंडर और कार्यालय संपर्क।",
+    noSource: "NSIC वेबसाइट के उपलब्ध डेटा में मुझे इस बारे में सत्यापित जानकारी नहीं मिली। कृपया किसी NSIC योजना, SPRS, वित्त, मार्केटिंग सेवा या NTSC प्रशिक्षण केंद्र के बारे में पूछें।",
+    kbHeader: (title) => `**${title}** के लिए आधिकारिक NSIC जानकारी:`,
+    sourceLabel: "आधिकारिक पृष्ठ",
+    suggestions: ["SPRS क्या है?", "कच्चा माल सहायता", "NTSC प्रशिक्षण केंद्र"],
+  },
+  te: {
+    callback: "దయచేసి మీ వివరాలను క్రింద నమోదు చేయండి, NSIC ప్రతినిధి మిమ్మల్ని సంప్రదిస్తారు.",
+    callbackTitle: "NSIC నుండి కాల్‌బ్యాಕ್ అభ్యర్థించండి",
+    outOfScope: "నేను కేవలం NSIC (నేషనల్ స్మాల్ ఇండస్ట్రీస్ కార్పొరేషన్ లిమిటెడ్) సమాచారంలో మాత్రమే సహాయపడగలను — ఉదాహరణకు MSME పథకాలు, SPRS రిజిస్ట్రేషన్, రా మెటీరియల్ సహాయం, MSME గ్లోబల్ మార్ట్, NTSC శిక్షణా కేంద్రాలు, టెండర్లు మరియు కార్యాలయ వివరాలు.",
+    noSource: "NSIC వెబ్‌సైట్ డేటాలో దీనికి సంబంధించిన ధృవీకరించబడిన సమాచారం కనుగొనబడలేదు. దయచేసి NSIC పథకం, SPRS, ఆర్థిక సహాయం, మార్కెటింగ్ సేవలు లేదా NTSC శిక్షణా కేంద్రాల గురించి అడగండి.",
+    kbHeader: (title) => `**${title}** గురించి అధికారిక NSIC సమాచారం:`,
+    sourceLabel: "అధికారిక పేజీ",
+    suggestions: ["SPRS అంటే ఏమిటి?", "రా మెటీరియల్ సహాయం", "NTSC శిక్షణా కేంద్రాలు"],
+  },
+  ta: {
+    callback: "கீழே உங்கள் விவரங்களைப் பகிரவும், NSIC பிரதிநிதி உங்களைத் தொடர்பு கொள்வார்.",
+    callbackTitle: "NSIC அழைப்புக்கு கோரவும்",
+    outOfScope: "NSIC (தேசிய சிறு தொழில்கள் கழகம்) தொடர்பான தகவல்களில் மட்டுமே நான் உதவ முடியும் — MSME திட்டங்கள், SPRS பதிவு, மூலப்பொருள் உதவி, MSME குளோபல் மார்ட், NTSC பயிற்சி மையங்கள், டெண்டர்கள் மற்றும் அலுவலகத் தொடர்புகள்.",
+    noSource: "NSIC இணையதளத் தரவில் இதற்கான சரிபார்க்கப்பட்ட தகவல் கிடைக்கவில்லை. NSIC திட்டம், SPRS, நிதி, சந்தைப்படுத்தல் சேவைகள் அல்லது NTSC பயிற்சி மையங்கள் பற்றி கேளுங்கள்.",
+    kbHeader: (title) => `**${title}** குறித்த அதிகாரப்பூர்வ NSIC தகவல்:`,
+    sourceLabel: "அதிகாரப்பூர்வ பக்கம்",
+    suggestions: ["SPRS என்றால் என்ன?", "மூலப்பொருள் உதவி", "NTSC பயிற்சி மையங்கள்"],
+  },
+  ml: {
+    callback: "ദയവായി നിങ്ങളുടെ വിവരങ്ങൾ താഴെ നൽകുക, ഒരു NSIC പ്രതിനിധി നിങ്ങളെ ബന്ധപ്പെടും.",
+    callbackTitle: "NSIC കോൾബാക്ക് അഭ്യർത്ഥിക്കുക",
+    outOfScope: "NSIC (നാഷണൽ സ്മോൾ ഇൻഡസ്ട്രീസ് കോർപ്പറേഷൻ ലിമിറ്റഡ്) സംബന്ധിച്ച വിവരങ്ങളിൽ മാത്രമേ എനിക്ക് സഹായിക്കാനാകൂ — MSME പദ്ധതികൾ, SPRS രജിസ്ട്രേഷൻ, അസംസ്കൃത വസ്തു സഹായം, MSME ഗ്ലോബൽ മാർട്ട്, NTSC പരിശീലന കേന്ദ്രങ്ങൾ, ടെൻഡറുകൾ, ഓഫീസ് വിലാസങ്ങൾ എന്നിവ.",
+    noSource: "NSIC വെബ്‌സൈറ്റ് വിവരങ്ങളിൽ ഇതിനെക്കുറിച്ച് സ്ഥിരീകരിച്ച വിവരങ്ങൾ കണ്ടെത്താനായില്ല. ഒരു NSIC പദ്ധതി, SPRS, ധനസഹായം, മാർക്കറ്റിംഗ് സേവനങ്ങൾ, അല്ലെങ്കിൽ NTSC പരിശീലന കേന്ദ്രങ്ങൾ എന്നിവയെക്കുറിച്ച് ചോദിക്കുക.",
+    kbHeader: (title) => `**${title}** സംബന്ധിച്ച ഔദ്യോഗിക NSIC വിവരങ്ങൾ:`,
+    sourceLabel: "ഔദ്യോഗിക പേജ്",
+    suggestions: ["SPRS എന്താണ്?", "അസംസ്കൃത വസ്തു സഹായം", "NTSC പരിശീലന കേന്ദ്രങ്ങൾ"],
+  },
+  kn: {
+    callback: "ದಯವಿಟ್ಟು ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಕೆಳಗೆ ಹಂಚಿಕೊಳ್ಳಿ, NSIC ಪ್ರತಿನಿಧಿ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಾರೆ.",
+    callbackTitle: "NSIC ಕಾಲ್‌ಬ್ಯಾಕ್ ವಿನಂತಿಸಿ",
+    outOfScope: "ನಾನು NSIC (ರಾಷ್ಟ್ರೀಯ ಸಣ್ಣ ಕೈಗಾರಿಕೆಗಳ ನಿಗಮ) ಮಾಹಿತಿಯಲ್ಲಿ ಮಾತ್ರ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ — MSME ಯೋಜನೆಗಳು, SPRS ನೋಂದಣಿ, ಕಚ್ಚಾ ವಸ್ತು ನೆರವು, MSME ಗ್ಲೋಬಲ್ ಮಾರ್ಟ್, NTSC ತರಬೇತಿ ಕೇಂದ್ರಗಳು, ಟೆಂಡರ್‌ಗಳು ಮತ್ತು ಕಚೇರಿ ಸಂಪರ್ಕಗಳು.",
+    noSource: "NSIC ವೆಬ್‌ಸೈಟ್ ಡೇಟಾದಲ್ಲಿ ಇದರ ಬಗ್ಗೆ ಪರಿಶೀಲಿಸಿದ ಮಾಹಿತಿ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು NSIC ಯೋಜನೆ, SPRS, ಹಣಕಾಸು, ಮಾರುಕಟ್ಟೆ ಸೇವೆಗಳು ಅಥವಾ NTSC ತರಬೇತಿ ಕೇಂದ್ರಗಳ ಬಗ್ಗೆ ಕೇಳಿ.",
+    kbHeader: (title) => `**${title}** ಕುರಿತು ಅಧಿಕೃತ NSIC ಮಾಹಿತಿ:`,
+    sourceLabel: "ಅಧಿಕೃತ ಪುಟ",
+    suggestions: ["SPRS ಎಂದರೇನು?", "ಕಚ್ಚಾ ವಸ್ತು ನೆರವು", "NTSC ತರಬೇತಿ ಕೇಂದ್ರಗಳು"],
+  },
+};
+
+function buildLocalKbFallback(query, scope, language = "en") {
+  const msg = LOCALIZED_MESSAGES[language] || LOCALIZED_MESSAGES.en;
   if (scope === "company") {
-    return `${getCompanyInfoBlock()}\n\n[[SUGGESTIONS]]["What is SPRS?","Raw Material Assistance","NTSC Training Centres"][[/SUGGESTIONS]]`;
+    return `${getCompanyInfoBlock()}\n\n[[SUGGESTIONS]]${JSON.stringify(msg.suggestions)}[[/SUGGESTIONS]]`;
   }
   const scored = scoreChunks(query).slice(0, 2);
   if (!scored.length) {
-    return "I couldn't find verified information about that on the NSIC website. Please try asking about an NSIC scheme, SPRS, Raw Material Assistance, NTSC training centres, or contact details.";
+    return `${msg.noSource}\n\n[[SUGGESTIONS]]${JSON.stringify(msg.suggestions)}[[/SUGGESTIONS]]`;
   }
   const top = scored[0].chunk;
   const lines = top.text
     .split("\n")
     .slice(1)
     .map((l) => l.trim())
-    .filter((l) => l && !/^(show your interest|customer login|fresh online|renewal online)/i.test(l))
+    .filter((l) => l && !/^(show your interest|customer login|fresh online|renewal online|previous|next)/i.test(l))
     .slice(0, 5);
-  const bullets = lines.map((l) => `- ${l.slice(0, 240)}`).join("\n");
-  return `Here is what NSIC lists for **${top.title || top.name}**:\n\n${bullets}\n\nSource: ${top.url}\n\n[[SUGGESTIONS]]["How to apply for SPRS?","Contact NSIC Head Office","Request Callback"][[/SUGGESTIONS]]`;
+  const bullets = lines.map((l) => `- ${l.slice(0, 260)}`).join("\n");
+  return `${msg.kbHeader(top.title || top.name)}\n\n${bullets}\n\n${msg.sourceLabel}: ${top.url}\n\n[[SUGGESTIONS]]${JSON.stringify(msg.suggestions)}[[/SUGGESTIONS]]`;
 }
 
 router.post("/", async (req, res) => {
@@ -287,27 +345,29 @@ router.post("/", async (req, res) => {
       let cards = [];
       let suggestions = [];
 
+      const locMsg = LOCALIZED_MESSAGES[language] || LOCALIZED_MESSAGES.en;
+
       if (gateIntent.intent === "counselling") {
         rawReply =
-          'Please share your details below and an NSIC representative will get back to you. [[LEAD_FORM]]{"title":"Request Callback from NSIC"}[[/LEAD_FORM]] [[SUGGESTIONS]]["NSIC Head Office Contact","What is SPRS?","Raw Material Assistance"][[/SUGGESTIONS]]';
+          `${locMsg.callback} [[LEAD_FORM]]${JSON.stringify({ title: locMsg.callbackTitle })}[[/LEAD_FORM]] [[SUGGESTIONS]]${JSON.stringify(locMsg.suggestions)}[[/SUGGESTIONS]]`;
       } else {
         const scope = decideQuestionScope(effectiveQuery, gateIntent.intent, kbContext, previousHistory);
         if (scope === "out-of-scope") {
           rawReply =
-            'I can only help with information from NSIC (National Small Industries Corporation Ltd.), such as MSME schemes, SPRS registration, Raw Material Assistance, MSME Global Mart, NTSC training centres, tenders, and office contacts. [[SUGGESTIONS]]["What is SPRS?","Raw Material Assistance","NTSC Training Centres"][[/SUGGESTIONS]]';
+            `${locMsg.outOfScope} [[SUGGESTIONS]]${JSON.stringify(locMsg.suggestions)}[[/SUGGESTIONS]]`;
         } else if (scope === "no-source") {
           rawReply =
-            'I couldn\'t find verified information about that in NSIC\'s available website data. Try asking about an NSIC scheme, SPRS, financing, marketing services, or NTSC training centres. [[SUGGESTIONS]]["What is SPRS?","NSIC Head Office Contact","Request Callback"][[/SUGGESTIONS]]';
+            `${locMsg.noSource} [[SUGGESTIONS]]${JSON.stringify(locMsg.suggestions)}[[/SUGGESTIONS]]`;
         } else {
           const messages = [{ role: "system", content: systemPrompt }, ...session.history];
           try {
             rawReply = fromLlm = await chatComplete(messages);
             if (!/\[\[SUGGESTIONS\]\]/.test(rawReply)) {
-              rawReply += '\n\n[[SUGGESTIONS]]["What is SPRS?","Raw Material Assistance","Request Callback"][[/SUGGESTIONS]]';
+              rawReply += `\n\n[[SUGGESTIONS]]${JSON.stringify(locMsg.suggestions)}[[/SUGGESTIONS]]`;
             }
           } catch (e) {
             console.error("[chat] LLM failed, using local KB fallback:", e.message);
-            rawReply = buildLocalKbFallback(retrievalQuery, scope);
+            rawReply = buildLocalKbFallback(retrievalQuery, scope, language);
           }
         }
       }

@@ -2,32 +2,16 @@ const config = require("./config");
 
 const LLM_TIMEOUT_MS = 30_000;
 
-function buildFallbackReply(messages) {
-  const lastUserMessage = [...messages].reverse().find((m) => m.role === "user")?.content || "";
-  const query = String(lastUserMessage).toLowerCase();
-
-  if (/(counsel|callback|call|connect|advisor|guidance)/i.test(query)) {
-    return [
-      "I can help connect you with a counselor for personalized admissions guidance.",
-      '[[LEAD_FORM]]{"title":"Request Free Counselor Call"}[[/LEAD_FORM]]',
-      '[[SUGGESTIONS]]["Check EAMCET Cutoffs","Talk to Counselor"][[/SUGGESTIONS]]',
-    ].join("\n");
-  }
-
-  return "I can help you explore colleges, courses, entrance exams, and admissions. What would you like to know?";
-}
-
 /**
  * Calls an OpenAI-compatible /chat/completions endpoint.
- * Groq and OpenRouter both implement this shape, so switching providers
- * is just a base URL + API key swap (see config.js).
+ * Groq and OpenRouter both implement this shape.
  *
  * @param {Array<{role: string, content: string}>} messages
  * @returns {Promise<string>} the assistant's reply text
  */
 async function chatComplete(messages) {
   if (!config.llm.apiKey) {
-    return buildFallbackReply(messages);
+    throw new Error("LLM_API_KEY is not configured");
   }
 
   const headers = {
@@ -35,27 +19,18 @@ async function chatComplete(messages) {
     Authorization: `Bearer ${config.llm.apiKey}`,
   };
 
-  // OpenRouter asks for these optional attribution headers; harmless on Groq.
   if (config.llm.provider === "openrouter") {
-    headers["HTTP-Referer"] = config.allowedOrigins[0] || "https://www.vidyavision.com";
-    headers["X-Title"] = "VidyaVision Chatbot";
+    headers["HTTP-Referer"] = config.allowedOrigins[0] || "https://www.nsic.co.in";
+    headers["X-Title"] = "NSIC Assistant";
   }
 
   const body = {
     model: config.llm.model,
     messages,
     temperature: 0.4,
-    // Kept low on purpose: replies should be short chat-widget answers, not
-    // long-form write-ups. This also stretches Groq's free daily token quota.
-    // Raised from 250 to 600 because the reasoning models spend part of this
-    // budget on hidden reasoning before emitting any visible content.
-    max_tokens: 600,
+    max_tokens: 700,
   };
 
-  // Groq's gpt-oss models bill hidden reasoning tokens against max_tokens, so
-  // at low budgets they finish with reason "length" and an EMPTY content field
-  // (the widget then shows nothing). "low" keeps reasoning to a few tokens.
-  // Gated on the model name so non-reasoning providers never see the field.
   if (/gpt-oss/.test(config.llm.model)) body.reasoning_effort = "low";
 
   const response = await fetchWithRetry(`${config.llm.baseUrl}/chat/completions`, {
@@ -82,9 +57,6 @@ async function chatComplete(messages) {
   return reply;
 }
 
-// Groq's free tier caps tokens-per-minute (8000). When several questions are
-// asked in quick succession the API answers 429 and the widget would drop to
-// the "Paused" fallback. Retry once or twice after the delay Groq suggests.
 async function fetchWithRetry(url, options, maxRetries = 2) {
   for (let attempt = 0; ; attempt++) {
     const response = await fetch(url, options);
