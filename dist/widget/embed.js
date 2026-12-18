@@ -173,7 +173,8 @@
       voiceOff: "Voice muted (click to enable)",
       micTitle: "Speak your question",
       listenLabel: "Listen",
-      stopLabel: "Stop"
+      stopLabel: "Stop",
+      homeLabel: "Home"
     },
     hi: {
       title: "NSIC सहायक",
@@ -209,7 +210,8 @@
       voiceOff: "आवाज़ बंद है (चालू करने के लिए क्लिक करें)",
       micTitle: "बोलकर पूछें",
       listenLabel: "सुनें",
-      stopLabel: "रोकें"
+      stopLabel: "रोकें",
+      homeLabel: "होम"
     },
     te: {
       title: "NSIC అసిస్టెంట్",
@@ -245,7 +247,8 @@
       voiceOff: "వాయిస్ మ్యూట్‌లో ఉంది (ఆన్ చేయడానికి క్లిక్ చేయండి)",
       micTitle: "మాట్లాడి అడగండి",
       listenLabel: "వినండి",
-      stopLabel: "ఆపండి"
+      stopLabel: "ఆపండి",
+      homeLabel: "హోమ్"
     },
     ta: {
       title: "NSIC உதவியாளர்",
@@ -281,7 +284,8 @@
       voiceOff: "குரல் முடக்கப்பட்டுள்ளது (இயக்க கிளிக் செய்யவும்)",
       micTitle: "பேசி கேளுங்கள்",
       listenLabel: "கேளுங்கள்",
-      stopLabel: "நிறுத்து"
+      stopLabel: "நிறுத்து",
+      homeLabel: "முகப்பு"
     },
     ml: {
       title: "NSIC അസിസ്റ്റന്റ്",
@@ -317,7 +321,8 @@
       voiceOff: "ശബ്ദം മ്യൂട്ടാണ് (ഓണാക്കാൻ ക്ലിക്ക് ചെയ്യുക)",
       micTitle: "സംസാരിച്ച് ചോദിക്കുക",
       listenLabel: "കേൾക്കുക",
-      stopLabel: "നിർത്തുക"
+      stopLabel: "നിർത്തുക",
+      homeLabel: "ഹോം"
     },
     kn: {
       title: "NSIC ಸಹಾಯಕ",
@@ -353,7 +358,8 @@
       voiceOff: "ಧ್ವನಿ ಮ್ಯೂಟ್ ಆಗಿದೆ (ಆನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ)",
       micTitle: "ಮಾತನಾಡಿ ಕೇಳಿ",
       listenLabel: "ಕೇಳಿ",
-      stopLabel: "ನಿಲ್ಲಿಸಿ"
+      stopLabel: "ನಿಲ್ಲಿಸಿ",
+      homeLabel: "ಮುಖಪುಟ"
     }
   };
 
@@ -761,7 +767,7 @@
       /* Header */
       "#vv-chat-header{background:linear-gradient(135deg,#0b532d 0%,#136f3a 100%);border-top:3px solid #f59316;color:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:8px}" +
       ".vv-header-top{display:flex;justify-content:space-between;align-items:center}" +
-      ".vv-brand{display:flex;align-items:center;gap:10px}" +
+      ".vv-brand{display:flex;align-items:center;gap:10px;cursor:pointer}" +
       ".vv-avatar{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(11,83,45,0.14)}" +
       ".vv-avatar svg{width:25px;height:25px;display:block}" +
       ".vv-avatar .vv-logo-img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%;transform:translate(-2.4px,-1.5px)}" +
@@ -935,7 +941,7 @@
       '<rect x="14" y="50" width="36" height="5" rx="2.5" fill="#f5b800"/>' +
       '</svg>';
     var closeIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"></path></svg>';
-    var backIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>';
+    var backIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>';
     var sendIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>';
     var micIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>';
     var voiceOnIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
@@ -1170,6 +1176,10 @@
       if (micBtn) {
         micBtn.title = ui.micTitle;
         micBtn.setAttribute("aria-label", ui.micTitle);
+      }
+      if (backBtn) {
+        backBtn.title = ui.homeLabel;
+        backBtn.setAttribute("aria-label", ui.homeLabel);
       }
       updateVoiceButton();
       var pills = topicPillsEl.querySelectorAll(".vv-topic-pill");
@@ -1734,13 +1744,28 @@
       });
     }
 
-    // Back to topics button
-    backBtn.addEventListener("click", function () {
+    function goHome() {
+      stopSpeaking();
       chatStarted = false;
       messagesEl.innerHTML = "";
       backBtn.style.display = "none";
-      renderWelcomeScreen();
-    });
+      topicPillsEl.querySelectorAll(".vv-topic-pill").forEach(function(p, idx) {
+        p.classList.toggle("active", idx === 0);
+        p.style.background = "";
+        p.style.color = "";
+        p.style.borderColor = "";
+      });
+      renderWelcomeScreen("schemes");
+    }
+
+    // Home button & brand header click
+    backBtn.addEventListener("click", goHome);
+    var brandEl = root.querySelector(".vv-brand");
+    if (brandEl) {
+      brandEl.addEventListener("click", function () {
+        if (chatStarted || currentTopicKey !== "schemes") goHome();
+      });
+    }
 
     closeBtn.addEventListener("click", function () {
       opened = false;
@@ -1764,11 +1789,10 @@
           p.style.borderColor = "";
         });
         pill.classList.add("active");
-        pill.style.background = "#ff6803";
-        pill.style.color = "#fff";
-        pill.style.borderColor = "#ff6803";
         // Switch topic: reset chat and show welcome screen with this topic's queries
+        stopSpeaking();
         chatStarted = false;
+        backBtn.style.display = "none";
         messagesEl.innerHTML = "";
         renderWelcomeScreen(key);
       });
