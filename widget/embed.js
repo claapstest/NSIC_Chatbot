@@ -128,6 +128,78 @@
   };
 
   var SESSION_KEY = "nsic_chat_session_id";
+  var LANG_KEY = "nsic_chat_lang";
+  var UI_TEXT = {
+    en: {
+      subtitle: "MSME Support & Schemes Guide",
+      tabs: ["Schemes", "Training & NTSC", "Tenders & Info", "About & Offices"],
+      welcomeTitle: 'Explore MSME Support with <span class="vv-accent">NSIC Assistant</span>',
+      welcomeSub: "Get quick, accurate information on NSIC schemes, SPRS registration, finance, skill training, and offices.",
+      callbackBtn: "Request NSIC Callback",
+      placeholder: "Ask your query about NSIC schemes or services...",
+      thinking: "NSIC AI is thinking",
+      disclaimer: "NSIC Assistant is experimental & accuracy might vary"
+    },
+    hi: {
+      subtitle: "MSME सहायता एवं योजना मार्गदर्शक",
+      tabs: ["योजनाएं", "प्रशिक्षण व NTSC", "टेंडर व जानकारी", "परिचय व कार्यालय"],
+      welcomeTitle: '<span class="vv-accent">NSIC सहायक</span> के साथ MSME सहायता जानें',
+      welcomeSub: "NSIC योजनाओं, SPRS पंजीकरण, वित्त, कौशल प्रशिक्षण और कार्यालयों की सटीक जानकारी प्राप्त करें।",
+      callbackBtn: "NSIC कॉलबैक का अनुरोध करें",
+      placeholder: "NSIC योजनाओं या सेवाओं के बारे में पूछें...",
+      thinking: "NSIC AI सोच रहा है",
+      disclaimer: "NSIC सहायक प्रयोगात्मक है और सटीकता भिन्न हो सकती है"
+    },
+    te: {
+      subtitle: "MSME సహాయం & పథకాల మార్గదర్శి",
+      tabs: ["పథకాలు", "శిక్షణ & NTSC", "టెండర్లు & సమాచారం", "గురించి & కార్యాలయాలు"],
+      welcomeTitle: '<span class="vv-accent">NSIC అసిస్టెంట్</span>తో MSME సహాయాన్ని తెలుసుకోండి',
+      welcomeSub: "NSIC పథకాలు, SPRS రిజిస్ట్రేషన్, ఆర్థిక సహాయం, నైపుణ్య శిక్షణ మరియు కార్యాలయాలపై త్వరగా సమాచారం పొందండి.",
+      callbackBtn: "NSIC కాల్‌బ్యాಕ್ అభ్యర్థించండి",
+      placeholder: "NSIC పథకాలు లేదా సేవల గురించి అడగండి...",
+      thinking: "NSIC AI ఆలోచిస్తోంది",
+      disclaimer: "NSIC అసిస్టెంట్ ప్రయోగాత్మకమైనది & ఖచ్చితత్వం మారవచ్చు"
+    },
+    ta: {
+      subtitle: "MSME உதவி & திட்டங்கள் வழிகாட்டி",
+      tabs: ["திட்டங்கள்", "பயிற்சி & NTSC", "டெண்டர்கள் & தகவல்", "பற்றி & அலுவலகங்கள்"],
+      welcomeTitle: '<span class="vv-accent">NSIC உதவியாளர்</span> மூலம் MSME உதவியை அறியுங்கள்',
+      welcomeSub: "NSIC திட்டங்கள், SPRS பதிவு, நிதி, திறன் பயிற்சி மற்றும் அலுவலகங்கள் பற்றிய தகவல்களை உடனுக்குடன் பெறுங்கள்.",
+      callbackBtn: "NSIC அழைப்புக்கு கோரவும்",
+      placeholder: "NSIC திட்டங்கள் அல்லது சேவைகள் பற்றி கேளுங்கள்...",
+      thinking: "NSIC AI சிந்திக்கிறது",
+      disclaimer: "NSIC உதவியாளர் சோதனை நிலையில் உள்ளது; துல்லியம் மாறுபடலாம்"
+    },
+    ml: {
+      subtitle: "MSME സഹായവും പദ്ധതികളും",
+      tabs: ["പദ്ധതികൾ", "പരിശീലനം & NTSC", "ടെൻഡറുകൾ & വിവരങ്ങൾ", "കുറിച്ച് & ഓഫീസുകൾ"],
+      welcomeTitle: '<span class="vv-accent">NSIC അസിസ്റ്റന്റ്</span> വഴി MSME സഹായം അറിയൂ',
+      welcomeSub: "NSIC പദ്ധതികൾ, SPRS രജിസ്ട്രേഷൻ, ധനസഹായം, നൈപുണ്യ പരിശീലനം, ഓഫീസുകൾ എന്നിവയെക്കുറിച്ചുള്ള വിവരങ്ങൾ നേടൂ.",
+      callbackBtn: "NSIC കോൾബാക്ക് അഭ്യർത്ഥിക്കുക",
+      placeholder: "NSIC പദ്ധതികളെയോ സേവനങ്ങളെയോ കുറിച്ച് ചോദിക്കൂ...",
+      thinking: "NSIC AI ചിന്തിക്കുന്നു",
+      disclaimer: "NSIC അസിസ്റ്റന്റ് പരീക്ഷണാത്മകമാണ്; കൃത്യത വ്യത്യാസപ്പെടാം"
+    },
+    kn: {
+      subtitle: "MSME ನೆರವು ಮತ್ತು ಯೋಜನೆಗಳ ಮಾರ್ಗದರ್ಶಿ",
+      tabs: ["ಯೋಜನೆಗಳು", "ತರಬೇತಿ & NTSC", "ಟೆಂಡರ್ & ಮಾಹಿತಿ", "ಬಗ್ಗೆ & ಕಚೇರಿಗಳು"],
+      welcomeTitle: '<span class="vv-accent">NSIC ಸಹಾಯಕ</span>ದೊಂದಿಗೆ MSME ನೆರವು ಪಡೆಯಿರಿ',
+      welcomeSub: "NSIC ಯೋಜನೆಗಳು, SPRS ನೋಂದಣಿ, ಹಣಕಾಸು, ಕೌಶಲ್ಯ ತರಬೇತಿ ಮತ್ತು ಕಚೇರಿಗಳ ಬಗ್ಗೆ ತ್ವರಿತ ಮಾಹಿತಿ ಪಡೆಯಿರಿ.",
+      callbackBtn: "NSIC ಕಾಲ್‌ಬ್ಯಾಕ್ ವಿನಂತಿಸಿ",
+      placeholder: "NSIC ಯೋಜನೆಗಳು ಅಥವಾ ಸೇವೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ...",
+      thinking: "NSIC AI ಯೋಚಿಸುತ್ತಿದೆ",
+      disclaimer: "NSIC ಸಹಾಯಕ ಪ್ರಾಯೋಗಿಕವಾಗಿದೆ ಮತ್ತು ನಿಖರತೆ ಬದಲಾಗಬಹುದು"
+    }
+  };
+
+  function getSavedLanguage() {
+    try {
+      var saved = window.localStorage.getItem(LANG_KEY);
+      return UI_TEXT[saved] ? saved : "en";
+    } catch (e) {
+      return "en";
+    }
+  }
 
   function getSessionId() {
     try {
@@ -338,6 +410,9 @@
       ".vv-brand-text h2{font-size:18px;font-weight:800;color:#fff;margin:0 0 2px}" +
       ".vv-brand-text p{font-size:12px;color:#d1fae5;margin:0}" +
       "#vv-header-actions{display:flex;align-items:center;gap:8px}" +
+      "#vv-lang-select{background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:8px;height:32px;padding:0 8px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;outline:none}" +
+      "#vv-lang-select:hover{background:rgba(255,255,255,0.22)}" +
+      "#vv-lang-select option{background:#fff;color:#1e293b}" +
       ".vv-close-btn{background:rgba(255,255,255,0.12);color:#fff;border:none;width:32px;height:32px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}" +
       ".vv-close-btn:hover{background:rgba(255,255,255,0.22)}" +
       ".vv-back-btn{background:rgba(255,255,255,0.12);color:#fff;border:none;width:32px;height:32px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}" +
@@ -511,6 +586,14 @@
       '<p>MSME Support & Schemes Guide</p>' +
       '</div></div>' +
       '<div id="vv-header-actions">' +
+      '<select id="vv-lang-select" aria-label="Select language" title="Language">' +
+      '<option value="en">English</option>' +
+      '<option value="hi">हिन्दी</option>' +
+      '<option value="te">తెలుగు</option>' +
+      '<option value="ta">தமிழ்</option>' +
+      '<option value="ml">മലയാളം</option>' +
+      '<option value="kn">ಕನ್ನಡ</option>' +
+      '</select>' +
       '<button class="vv-back-btn" id="vv-chat-back" type="button" aria-label="Back to topics" title="Back to topics" style="display:none;">' + backIcon + '</button>' +
       '<button class="vv-close-btn" id="vv-chat-close" type="button" aria-label="Close chat" title="Close">' + closeIcon + '</button>' +
       '</div></div>' +
@@ -573,9 +656,44 @@
     var input = root.querySelector("#vv-chat-input");
     var sendBtn = root.querySelector("#vv-chat-send");
     var sessionId = getSessionId();
+    var currentLang = getSavedLanguage();
+    var langSelect = root.querySelector("#vv-lang-select");
+    var subtitleEl = root.querySelector(".vv-brand-text p");
+    var disclaimerEl = root.querySelector(".vv-disclaimer");
     var sending = false;
     var opened = false;
     var chatStarted = false;
+    var currentTopicKey = "schemes";
+
+    function getUi() {
+      return UI_TEXT[currentLang] || UI_TEXT.en;
+    }
+
+    function applyLanguageUi() {
+      var ui = getUi();
+      if (langSelect) langSelect.value = currentLang;
+      if (subtitleEl) subtitleEl.textContent = ui.subtitle;
+      if (counsellingBtn) counsellingBtn.textContent = ui.callbackBtn;
+      if (input) input.placeholder = ui.placeholder;
+      if (disclaimerEl) disclaimerEl.textContent = ui.disclaimer;
+      var pills = topicPillsEl.querySelectorAll(".vv-topic-pill");
+      for (var i = 0; i < pills.length; i++) {
+        if (ui.tabs[i]) pills[i].textContent = ui.tabs[i];
+      }
+    }
+
+    if (langSelect) {
+      langSelect.value = currentLang;
+      langSelect.addEventListener("change", function () {
+        currentLang = UI_TEXT[langSelect.value] ? langSelect.value : "en";
+        try { window.localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+        applyLanguageUi();
+        if (!chatStarted) {
+          renderWelcomeScreen(currentTopicKey);
+        }
+      });
+    }
+    applyLanguageUi();
 
     function appendMessage(text, sender) {
       var el = document.createElement("div");
@@ -600,7 +718,7 @@
       var el = document.createElement("div");
       el.className = "vv-msg vv-msg-bot vv-msg-typing";
       el.id = "vv-chat-typing";
-      el.innerHTML = '<span>NSIC AI is thinking</span><div class="vv-typing-dots"><div class="vv-dot"></div><div class="vv-dot"></div><div class="vv-dot"></div></div>';
+      el.innerHTML = '<span>' + escapeHtml(getUi().thinking) + '</span><div class="vv-typing-dots"><div class="vv-dot"></div><div class="vv-dot"></div><div class="vv-dot"></div></div>';
       messagesEl.appendChild(el);
     }
 
@@ -844,7 +962,9 @@
       chatStarted = false;
 
       var tab = TAB_KEYS.indexOf(topicKey) >= 0 ? topicKey : "schemes";
+      currentTopicKey = tab;
       var data = PROMPT_DATA[tab];
+      var ui = getUi();
       var pillIndex = 0;
 
       var arrowSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>';
@@ -860,8 +980,8 @@
 
       contentEl.innerHTML =
         (tab === "schemes"
-          ? '<h1>Explore MSME Support with <span class="vv-accent">NSIC Assistant</span></h1>' +
-            '<p class="vv-welcome-sub">Get quick, accurate information on NSIC schemes, SPRS registration, finance, skill training, and offices.</p>'
+          ? '<h1>' + ui.welcomeTitle + '</h1>' +
+            '<p class="vv-welcome-sub">' + escapeHtml(ui.welcomeSub) + '</p>'
           : "") +
         '<p class="vv-tab-desc">' + escapeHtml(data.description) + '</p>' +
         '<div class="vv-subpill-row" id="vv-subpill-row"></div>' +
@@ -948,7 +1068,7 @@
         var res = await fetch(API_BASE + "/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sessionId: sessionId, message: text })
+          body: JSON.stringify({ sessionId: sessionId, message: text, language: currentLang })
         });
         var contentType = (res.headers.get && res.headers.get("content-type")) || "";
 

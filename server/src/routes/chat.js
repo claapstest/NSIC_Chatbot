@@ -3,6 +3,7 @@ const { chatComplete } = require("../llmClient");
 const { retrieveContext, scoreChunks, getCompanyInfoBlock } = require("../knowledgeBase");
 const { classifyIntent } = require("../retrieval");
 const { buildSystemPrompt } = require("../systemPrompt");
+const { normalizeLanguage } = require("../languages");
 const { saveLead } = require("../leadsStore");
 const { getSmallTalkReply } = require("../smallTalk");
 const { buildRetrievalQuery } = require("../conversationContext");
@@ -241,7 +242,8 @@ function buildLocalKbFallback(query, scope) {
 
 router.post("/", async (req, res) => {
   try {
-    const { sessionId, message } = req.body || {};
+    const { sessionId, message, language: rawLanguage } = req.body || {};
+    const language = normalizeLanguage(rawLanguage);
 
     if (!sessionId || typeof sessionId !== "string") {
       return res.status(400).json({ error: "sessionId is required" });
@@ -260,7 +262,7 @@ router.post("/", async (req, res) => {
         session.history = session.history.slice(-MAX_HISTORY_MESSAGES);
       }
 
-      const smallTalkReply = getSmallTalkReply(message);
+      const smallTalkReply = getSmallTalkReply(message, language);
       if (smallTalkReply) {
         session.history.push({ role: "assistant", content: smallTalkReply });
         if (session.history.length > MAX_HISTORY_MESSAGES) {
@@ -271,7 +273,7 @@ router.post("/", async (req, res) => {
 
       const retrievalQuery = buildRetrievalQuery(session.history);
       const kbContext = retrieveContext(retrievalQuery);
-      const systemPrompt = buildSystemPrompt(kbContext);
+      const systemPrompt = buildSystemPrompt(kbContext, language);
       const gateIntent = classifyIntent(message);
       const previousHistory = session.history.slice(0, -1);
 

@@ -10,10 +10,15 @@ const UNSUPPORTED_REQUEST =
 const FOLLOWUP_RE =
   /\b(it|its|this|that|they|their|them|there|the same|this one|that one|these|those|the scheme|the service|the centre|the center|the office)\b/i;
 
+const INDIC_SCRIPT_RE = /[\u0900-\u0D7F]/;
+
 function decideQuestionScope(message, intent, knowledgeContext, history) {
   const text = String(message || "");
   if (UNSUPPORTED_REQUEST.test(text)) return "out-of-scope";
   if (COMPANY_QUERY.test(text)) return "company";
+  if (INDIC_SCRIPT_RE.test(text)) {
+    return String(knowledgeContext || "").trim() ? "knowledge" : "company";
+  }
 
   const supportedIntent = intent && intent !== "general";
   if (supportedIntent || NSIC_QUERY.test(text)) {

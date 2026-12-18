@@ -7,3 +7,11 @@ test("replies naturally to greetings and NSIC identity questions", () => {
   assert.match(getSmallTalkReply("Who are you?"), /NSIC AI Assistant/i);
   assert.strictEqual(getSmallTalkReply("What is SPRS?"), "");
 });
+
+test("supports Hindi, Telugu, Tamil, Malayalam, and Kannada greetings", () => {
+  assert.match(getSmallTalkReply("Hi", "hi"), /NSIC/);
+  assert.match(getSmallTalkReply("Hi", "te"), /NSIC/);
+  assert.match(getSmallTalkReply("Hi", "ta"), /NSIC/);
+  assert.match(getSmallTalkReply("Hi", "ml"), /NSIC/);
+  assert.match(getSmallTalkReply("Hi", "kn"), /NSIC/);
+});
