@@ -225,7 +225,7 @@ const LOCALIZED_MESSAGES = {
   en: {
     callback: "Please share your details below and an NSIC representative will get back to you.",
     callbackTitle: "Request Callback from NSIC",
-    outOfScope: "I can only help with information from NSIC (National Small Industries Corporation Ltd.), such as MSME schemes, SPRS registration, Raw Material Assistance, MSME Global Mart, NTSC training centres, tenders, and office contacts.",
+    outOfScope: "This question is not related to NSIC. I can only help with information from NSIC (National Small Industries Corporation Ltd.), such as MSME schemes, SPRS registration, Raw Material Assistance, MSME Global Mart, NTSC training centres, tenders, and office contacts.",
     noSource: "I couldn't find verified information about that in NSIC's available website data. Try asking about an NSIC scheme, SPRS, financing, marketing services, or NTSC training centres.",
     kbHeader: (title) => `Here is the official NSIC information for **${title}**:`,
     sourceLabel: "Official page",
@@ -347,12 +347,15 @@ router.post("/", async (req, res) => {
 
       const locMsg = LOCALIZED_MESSAGES[language] || LOCALIZED_MESSAGES.en;
 
+      let isOutOfScope = false;
+
       if (gateIntent.intent === "counselling") {
         rawReply =
           `${locMsg.callback} [[LEAD_FORM]]${JSON.stringify({ title: locMsg.callbackTitle })}[[/LEAD_FORM]] [[SUGGESTIONS]]${JSON.stringify(locMsg.suggestions)}[[/SUGGESTIONS]]`;
       } else {
         const scope = decideQuestionScope(effectiveQuery, gateIntent.intent, kbContext, previousHistory);
         if (scope === "out-of-scope") {
+          isOutOfScope = true;
           rawReply =
             `${locMsg.outOfScope} [[SUGGESTIONS]]${JSON.stringify(locMsg.suggestions)}[[/SUGGESTIONS]]`;
         } else if (scope === "no-source") {
@@ -385,8 +388,8 @@ router.post("/", async (req, res) => {
         shouldStream: shouldStreamReply(fromLlm, visibleReply),
         cards,
         suggestions,
-        faqs: language === "en" ? pickFaqs(effectiveQuery) : [],
-        relatedLinks: buildRelatedLinks(retrievalQuery),
+        faqs: !isOutOfScope && language === "en" ? pickFaqs(effectiveQuery) : [],
+        relatedLinks: !isOutOfScope ? buildRelatedLinks(retrievalQuery) : [],
       };
     });
 

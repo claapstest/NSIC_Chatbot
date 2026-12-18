@@ -7,6 +7,10 @@ test("keeps NSIC queries in scope and rejects unrelated requests", () => {
   assert.strictEqual(decideQuestionScope("What is SPRS?", "sprs", "SPRS details", []), "knowledge");
   assert.strictEqual(decideQuestionScope("Write a poem about clouds", "general", "", []), "out-of-scope");
   assert.strictEqual(
+    decideQuestionScope("what is chatbot", "general", "some previous NSIC context", [{ role: "user", content: "Tell me about SPRS" }]),
+    "out-of-scope"
+  );
+  assert.strictEqual(
     decideQuestionScope("How do I apply for it?", "general", "SPRS apply online", [{ role: "user", content: "Tell me about SPRS" }]),
     "knowledge"
   );

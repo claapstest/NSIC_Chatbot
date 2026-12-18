@@ -36,15 +36,6 @@ function decideQuestionScope(message, intent, knowledgeContext, history) {
     }
   }
 
-  if (/\b(where|what|how|when|which|who|does|do|is|are|can)\b/i.test(text) && history && history.length > 0) {
-    const recentNsic = history
-      .slice(-4)
-      .some((msg) => NSIC_QUERY.test(msg.content) || COMPANY_QUERY.test(msg.content));
-    if (recentNsic && String(knowledgeContext || "").trim()) {
-      return "knowledge";
-    }
-  }
-
   return "out-of-scope";
 }
 
