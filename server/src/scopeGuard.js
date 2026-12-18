@@ -1,15 +1,14 @@
 const COMPANY_QUERY =
-  /\bvidyavision\b|\babout\s+(?:the\s+)?(?:company|portal|website)\b|\bservices?\b(?=.*\b(?:here|portal|website|company)\b)|\bcontact\s+(?:vidyavision|us|the\s+company)\b|\bphone\s+number\b|\bemail\s+address\b|\bwebsite\b|\bportal\b|\bcollege\s+predictor\b|\bstudy\s+abroad\b|\beducation\s+loan\b|\bcareer\s+guidance\b/i;
+  /\bnsic\b|\bnational\s+small\s+industries\b|\babout\s+(?:the\s+)?(?:company|corporation|portal|website|nsic)\b|\bcontact\b|\bhead\s+office\b|\bphone\s+number\b|\bworking\s+hours\b|\bboard\s+of\s+directors\b|\bcmd\b|\bwho(?:'s|\s+is)\s+who\b|\brti\b|\bgrievance\b|\bquality\s+policy\b|\bannual\s+report\b|\bcsr\b|\bpolicies\b/i;
 
-const EDUCATION_QUERY =
-  /\bcolleges?\b|\buniversit(?:y|ies)\b|\binstitutes?\b|\bcourses?\b|\bprograms?\b|\bdegrees?\b|\bspeciali[sz]\w*\b|\beligib\w*\b|\badmissions?\b|\bapply\b|\bfees?\b|\btuition\b|\bcost\b|\bcharges?\b|\bhow much\b|\bcutoffs?\b|\bplacements?\b|\bpackages?\b|\bscholarships?\b|\bhostels?\b|\bfacilit\w*\b|\bcampus\b|\bentrance exams?\b|\bexams?\b|\bjee\b|\bneet\b|\beapcet\b|\beamcet\b|\bicet\b|\bresults?\b|\bexam notifications?\b|\btimetables?\b|\brankings?\b|\bnirf\b|\brecognition\b|\baccreditation\b|\blocation\b|\bdistrict\b|\bstate\b|\bcounsel(?:ing|ling)?\b|\badvis(?:or|er)\b|\bcompare\b|\bcomparison\b|\bpredictor\b|\babout\b.*\bcollege\b/i;
+const NSIC_QUERY =
+  /\bmsme\b|\bmse\b|\bscheme\b|\bschemes\b|\bsprs\b|\bsingle\s+point\s+registration\b|\bgp\s+certificate\b|\bgovernment\s+purchase\b|\bpublic\s+procurement\b|\braw\s+material\b|\brma\b|\bimss\b|\bawrt\b|\bbill\s+discounting\b|\bbank\s+guarantee\b|\bcredit\s+facilitation\b|\bfinanc\w*\b|\bglobal\s+mart\b|\bmsmemart\b|\binfomedi?ary\b|\bdigital\s+service\b|\baggregation\b|\bexhibition\b|\bspace\s+marketing\b|\bmachines?\b|\bequipments?\b|\bmarketing\b|\bsaarthi\b|\bnssh\b|\bsc[\s/-]*st\b|\binternational\s+cooperation\b|\bntsc\b|\btraining\b|\bskill\b|\bincubation\b|\beop\b|\bentrepreneur\w*\b|\btesting\s+lab\b|\bnabl\b|\bbis\b|\bokhla\b|\brajpura\b|\baligarh\b|\bhyderabad\b|\bchennai\b|\bhowrah\b|\brajkot\b|\bfaridabad\b|\btender\b|\bcareer\b|\bvacanc\w*\b|\boffice\b|\bbranch\b|\bproject\s+profile\b|\bstudy\s+report\b|\bgst\b|\bnewsletter\b|\bapply\b|\beligib\w*\b|\bfee\b|\bfees\b|\bregistration\b|\bportal\b|\bcallback\b|\bhelpdesk\b|\benquiry\b|\binquiry\b/i;
 
 const UNSUPPORTED_REQUEST =
   /\b(?:translate|code|recipe|poem|joke|fiction|roleplay|pretend)\b|\b(?:write|compose)\s+(?:a\s+)?(?:story|poem|joke|song|recipe)\b/i;
 
-// Follow-up patterns: pronouns/references that point back to a previous turn.
 const FOLLOWUP_RE =
-  /\b(it|its|this|that|they|their|them|there|the same|this one|that one|these|those|the college|the university|the institute|the course|the exam)\b/i;
+  /\b(it|its|this|that|they|their|them|there|the same|this one|that one|these|those|the scheme|the service|the centre|the center|the office)\b/i;
 
 function decideQuestionScope(message, intent, knowledgeContext, history) {
   const text = String(message || "");
@@ -17,29 +16,26 @@ function decideQuestionScope(message, intent, knowledgeContext, history) {
   if (COMPANY_QUERY.test(text)) return "company";
 
   const supportedIntent = intent && intent !== "general";
-  // If the message itself mentions education topics, it's in scope.
-  if (supportedIntent || EDUCATION_QUERY.test(text)) {
+  if (supportedIntent || NSIC_QUERY.test(text)) {
     if (!String(knowledgeContext || "").trim()) return "no-source";
     return "knowledge";
   }
-  // Follow-up check: if the message uses pronouns/references and recent
-  // conversation was about education, treat it as a contextual follow-up.
+
   if (FOLLOWUP_RE.test(text) && history && history.length > 0) {
-    const recentEducation = history
+    const recentNsic = history
       .slice(-4)
-      .some((msg) => EDUCATION_QUERY.test(msg.content));
-    if (recentEducation) {
+      .some((msg) => NSIC_QUERY.test(msg.content) || COMPANY_QUERY.test(msg.content));
+    if (recentNsic) {
       if (!String(knowledgeContext || "").trim()) return "no-source";
       return "knowledge";
     }
   }
-  // Questions like "where is it located?" or "what are the fees?" with
-  // recent educational context should not be rejected.
+
   if (/\b(where|what|how|when|which|who|does|do|is|are|can)\b/i.test(text) && history && history.length > 0) {
-    const recentEducation = history
+    const recentNsic = history
       .slice(-4)
-      .some((msg) => EDUCATION_QUERY.test(msg.content));
-    if (recentEducation && String(knowledgeContext || "").trim()) {
+      .some((msg) => NSIC_QUERY.test(msg.content) || COMPANY_QUERY.test(msg.content));
+    if (recentNsic && String(knowledgeContext || "").trim()) {
       return "knowledge";
     }
   }

@@ -1,26 +1,32 @@
 [
   {
-    "q": "What is VidyaVision?",
-    "a": "VidyaVision (vidyavision.com) is an educational information portal — described by the company as 'India's Educational WIKI'. It's a single destination for college/university profiles, entrance exam details, results, question papers, career guidance, and education loan info, covering engineering, management, medical, law and more."
+    "id": "what-is-nsic",
+    "question": "What is NSIC and what does it do?",
+    "answer": "National Small Industries Corporation (NSIC) is an ISO 9001:2015 certified Government of India Enterprise under the Ministry of Micro, Small and Medium Enterprises (MSME). It promotes and supports MSMEs through integrated services covering Marketing, Technology, Finance, Skill Development, and Government Purchase Registration (SPRS).",
+    "url": "https://www.nsic.co.in/Corporate/AboutUs"
   },
   {
-    "q": "Does VidyaVision process my admission application directly?",
-    "a": "No. VidyaVision is an information and guidance portal, not the university itself. The actual application is submitted on the respective university's own website/portal. VidyaVision can guide you through the process, share the correct application link, help you compare options, and connect you with the university — reach out via phone, WhatsApp, or the contact form."
+    "id": "what-is-sprs",
+    "question": "What is the Single Point Registration Scheme (SPRS)?",
+    "answer": "Under SPRS, NSIC enlists Micro & Small Enterprises (MSEs) for participation in Government Purchases under the Public Procurement Policy for MSEs Order 2012. Applications for Fresh and Renewal registration are processed online via https://www.nsicspronline.com/.",
+    "url": "https://www.nsic.co.in/Schemes/SinglePointRegistration"
   },
   {
-    "q": "How do I contact VidyaVision for help?",
-    "a": "Phone: 040-29881555. WhatsApp: +91 8121028607. Email: info@vidyavision.com. Or use the contact form at https://www.vidyavision.com/contact-us."
+    "id": "raw-material-assistance",
+    "question": "How does the Raw Material Assistance (RMA) scheme work?",
+    "answer": "The Raw Material Assistance Scheme helps MSMEs by financing the purchase of both indigenous and imported raw materials against Bank Guarantee, with credit support up to 180 days, helping MSMEs avail economies of bulk purchase and cash discounts.",
+    "url": "https://www.nsic.co.in/Schemes/RawMaterialAgainstBG"
   },
   {
-    "q": "What kind of courses can I find colleges for on VidyaVision?",
-    "a": "Engineering (B.Tech/B.E., M.Tech/M.E., Diploma), Management (MBA/PGDM, BBA), Law (LLB, BA LLB), Science (B.Sc), Commerce (B.Com), Arts (BA), Medical (MBBS), Pharmacy (B.Pharm), Computer Applications (BCA/MCA), Hotel Management, and more."
+    "id": "nsic-training-centres",
+    "question": "Where are NSIC Technical Services Centres (NTSCs) located?",
+    "answer": "NSIC operates Technical Services Centres (NTSCs) at Okhla (New Delhi), Rajpura (Punjab), Aligarh (UP), Hyderabad (Telangana), Chennai (Tamil Nadu), Howrah (West Bengal), Rajkot (Gujarat), and Neemka (Faridabad), offering industry-oriented skill training, technology incubation, and material testing labs.",
+    "url": "https://www.nsic.co.in/NTSC/Index"
   },
   {
-    "q": "Which entrance exams does VidyaVision provide information for?",
-    "a": "Engineering: GATE, JEE Main, JEE Advanced, BITSAT, VITEEE, SRMJEEE, AP EAPCET, TG EAPCET, OJEE, KEAM, KLU EEE, TNEA, KIITEE, MHT CET, KCET. Management: CAT, XAT, CMAT, MAT, NMAT, IBSAT, SNAP, ATMA, AP ICET, TG ICET, Karnataka PGCET, TANCET. Law: CLAT, LSAT, AILET, CULEE, ULSAT, SET, ACLAT, KIITEE LAW, LFAT, AP LAWCET, AP PGLCET, KSET, TG PGLCET. Medical & other: NEET, CPMEE, AIIMS, NCHMCT JEE, IIHM eCHAT, NEET MDS, NEET PG, GPAT, VEE."
-  },
-  {
-    "q": "Can I get help choosing between universities?",
-    "a": "Yes — tell me your preferred course, budget range, and location preference, and I can suggest a shortlist from VidyaVision's directory along with entrance exams accepted and links to each college's full profile. For a personalized counseling session, share your name and contact details and a VidyaVision counselor will follow up."
+    "id": "nsic-contact",
+    "question": "How can I contact NSIC Head Office?",
+    "answer": "NSIC Head Office is located at NSIC Bhawan, Okhla Industrial Estate, New Delhi - 110020, India. Phone: +91-11-26926275, 26926370. Working hours: Monday to Friday, 9:30 AM to 6:00 PM.",
+    "url": "https://www.nsic.co.in/Corporate/ContactUs"
   }
 ]

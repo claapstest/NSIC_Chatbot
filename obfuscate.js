@@ -94,7 +94,7 @@ obfuscateFile(path.join(WIDGET_SRC_DIR, 'embed.js'), widgetBundlePath);
 // Create a root package.json for the dist build (Render needs this)
 const distRoot = path.join(__dirname, 'dist');
 fs.writeFileSync(path.join(distRoot, 'package.json'), JSON.stringify({
-  name: "vidyavision-chatbot",
+  name: "nsic-chatbot",
   private: true,
   scripts: {
     start: "npm --prefix server start",

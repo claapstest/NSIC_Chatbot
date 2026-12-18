@@ -1,41 +1,53 @@
 {
-  "name": "VidyaVision",
-  "website": "https://www.vidyavision.com",
-  "tagline": "Exam Results | Top Colleges | Top Universities | Top B-Schools in India",
-  "mottos": ["We Ring The Bells", "Envision your Vision through Vidyavision.com!", "Information is Wealth", "We CARE So We Share"],
-  "selfDescribedRole": "India's Educational WIKI — a single destination for educational profiles spanning engineering, MBA, MCA, medical and law colleges",
-  "operatedBy": "Stratus Info Technologies",
+  "name": "National Small Industries Corporation Ltd. (NSIC)",
+  "shortName": "NSIC",
+  "cin": "U74140DL1955GOI002481",
+  "certification": "ISO 9001:2015 certified Government of India Enterprise",
+  "ministry": "Ministry of Micro, Small and Medium Enterprises (MSME), Government of India",
+  "website": "https://www.nsic.co.in",
+  "tagline": "To promote and support Micro, Small & Medium Enterprises (MSMEs) Sector",
+  "mission": "To promote and support Micro, Small & Medium Enterprises (MSMEs) Sector by providing integrated support services encompassing Marketing, Technology, Finance and other services.",
   "servicesOffered": [
-    "Comprehensive college and university directory",
-    "Entrance exam information and resources",
-    "Question papers and tutorials",
-    "Career guidance",
-    "Education loan directory",
-    "Exam notifications, timetables and results",
-    "Study abroad guidance"
+    "Single Point Registration Scheme (SPRS) for Government Purchases",
+    "Raw Material Assistance (RMA) & Input Material Support Scheme (IMSS)",
+    "Credit Facilitation Through Banks & Bill Discounting",
+    "MSME Global Mart (B2B e-Marketing & ICT Digital Services)",
+    "Skill Development, Entrepreneurship Orientation & Technology Incubation (NTSC / LBI)",
+    "Material Testing Labs (NABL / BIS accredited)",
+    "National SC-ST Hub (NSSH) & Exhibitions / International Cooperation"
   ],
-  "collegeCategoryCounts": {
-    "B.E. / B.Tech": 4356,
-    "M.E. / M.Tech": 2769,
-    "Diploma": 3721,
-    "MBA": 4305,
-    "BBA": 1569,
-    "LLB": 1437,
-    "BA LLB": 712,
-    "B.Sc": 3984,
-    "B.Com": 3604,
-    "BA": 3634
-  },
-  "navigationCategories": ["Engineering", "Management", "Law", "More Courses", "Exams", "Study Abroad", "Articles", "Tools", "Resources", "Results"],
+  "portals": [
+    {
+      "name": "NSIC Official Website",
+      "url": "https://www.nsic.co.in/"
+    },
+    {
+      "name": "NSIC SPRS Online",
+      "url": "https://www.nsicspronline.com/"
+    },
+    {
+      "name": "MSME Global Mart",
+      "url": "https://www.msmemart.com/"
+    },
+    {
+      "name": "National SC-ST Hub",
+      "url": "https://www.scsthub.in/"
+    },
+    {
+      "name": "NSIC Venture Capital Fund Ltd. (NVCFL)",
+      "url": "https://www.nvcfl.co.in/"
+    },
+    {
+      "name": "Customer Lead / Show Interest Portal",
+      "url": "https://custportal.nsic.co.in/Leads/Lead_Generation.aspx"
+    }
+  ],
   "contact": {
-    "email": "info@vidyavision.com",
-    "phone": "040-29881555",
-    "whatsapp": "+91 8121028607",
-    "registeredOfficeAddress": "#204, Padmajas Jhansi Enclave, HMT Rd, Bhagya Nagar Colony, KPHB, Hyderabad - 500 072",
-    "contactPageUrl": "https://www.vidyavision.com/contact-us",
-    "contactFormFields": ["name", "email", "mobile number", "address", "message"]
-  },
-  "aboutPageUrl": "https://www.vidyavision.com/about-us",
-  "socialMedia": ["Facebook", "X (Twitter)", "Instagram", "LinkedIn", "YouTube"],
-  "howAdmissionsWork": "VidyaVision is an information and lead-generation portal, not the university itself. It does not process admissions directly. Applications are submitted on the respective university's own website/portal, but a VidyaVision counselor can guide the student through the process, share the right application link, and help compare options — reachable via the phone, WhatsApp or contact form above."
+    "headOffice": "NSIC Bhawan, Okhla Industrial Estate, New Delhi - 110020, India",
+    "phone": "+91-11-26926275, 26926370",
+    "workingDays": "Monday to Friday",
+    "workingHours": "9:30 AM to 6:00 PM",
+    "officesDirectoryUrl": "https://www.nsic.co.in/Corporate/SearchBranch",
+    "contactPageUrl": "https://www.nsic.co.in/Corporate/ContactUs"
+  }
 }

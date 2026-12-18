@@ -1,5 +1,5 @@
 ﻿/**
- * VidyaVision Interactive AI Chatbot Widget (ShikshaGPT-Style with Topic Carousel Dragbar)
+ * NSIC Interactive AI Chatbot Widget (with Topic Carousel Dragbar)
  * Embed with a single script tag:
  * <script src="http://localhost:3000/widget/embed.js" data-api-base="http://localhost:3000"></script>
  */
@@ -19,138 +19,115 @@
     window.location.origin;
 
   var PROMPT_DATA = {
-    colleges: {
-      description: "Ask your query related to admissions, fees, placements, cutoffs etc",
+    schemes: {
+      description: "Ask about NSIC MSME schemes, SPRS registration, finance, and marketing support",
       pills: [
         { label: "All", queries: [
-          "What courses, durations, and eligibility are listed for GITAM Deemed to be University?",
-          "What course fees and admission procedures are listed for Aditya University?",
-          "What specializations are available at KL University?",
-          "Which engineering colleges can I explore in Telangana?",
-          "Tell me about GGU Rajahmundry"
+          "What is the Single Point Registration Scheme (SPRS)?",
+          "How does the Raw Material Assistance (RMA) scheme work?",
+          "What is MSME Global Mart and its e-Marketing services?",
+          "Tell me about the National SC and ST Hub (NSSH)",
+          "What is the MSME SAARTHI Scheme?"
         ] },
-        { label: "Admissions", queries: [
-          "How can I get admission to KL University?",
-          "What is the management quota admission process at SRM University, AP?",
-          "What are the B.Tech admission requirements for NRI students?",
-          "What is the B.Tech admission process at GITAM Deemed to be University?",
-          "What is the direct admission process at Vignan University?"
+        { label: "SPRS", queries: [
+          "What is the Single Point Registration Scheme (SPRS)?",
+          "What are the benefits of SPRS for Micro & Small Enterprises?",
+          "How do I apply online for SPRS fresh or renewal registration?"
         ] },
-        { label: "Fees", queries: [
-          "What course fees are listed for Aditya University?",
-          "Show me the course-wise fee and duration details for GITAM Deemed to be University",
-          "What is the B.Tech fee at KL University?",
-          "What is the MBA fee at Vignan University?",
-          "Show the fee table for Aditya University"
+        { label: "Finance & RMA", queries: [
+          "How does Raw Material Assistance against Bank Guarantee work?",
+          "What is the Bill Discounting Scheme against Bank Guarantee?",
+          "Tell me about Credit Facilitation Through Bank",
+          "What is the Input Material Support Scheme (IMSS)?",
+          "What is Assistance to Wholesalers and Retail Traders (AWRT)?"
         ] },
-        { label: "Rankings & NAAC", queries: [
-          "What is the NIRF ranking of GITAM University, Hyderabad?",
-          "What is the NIRF ranking of Osmania University?",
-          "What is the NAAC grade of Anurag University?",
-          "What is the NAAC grade of CMR College of Engineering & Technology?",
-          "Show the recognitions and approvals of KL University"
+        { label: "Marketing & Digital", queries: [
+          "What are e-Marketing services through MSME Global Mart?",
+          "What is the Marketing Facilitation Scheme (MFS)?",
+          "Tell me about NSIC-MSME Aggregation Services",
+          "How does NSIC support MSME participation in exhibitions?",
+          "What are ICT Digital Services offered by NSIC?"
         ] },
-        { label: "Reviews", queries: [
-          "Show reviews and ratings of GITAM University, Hyderabad",
-          "Show reviews and ratings of ICFAI University (IFHE)",
-          "Show reviews and ratings of Kamala Institute of Technology And Science"
+        { label: "SC/ST Hub (NSSH)", queries: [
+          "What is the National Scheduled Caste and Scheduled Tribe Hub (NSSH)?",
+          "What support does NSSH provide to SC/ST entrepreneurs?"
         ] },
-        { label: "FAQs", queries: [
-          "Show the FAQs of GITAM University, Hyderabad",
-          "Show the FAQs of Anurag University",
-          "Show the FAQs of Osmania University"
-        ] },
-        { label: "Facility", queries: [
-          "What facilities does GITAM University, Hyderabad have?",
-          "What are the hostel facilities like at GITAM University?",
-          "Does KL University provide campus Wi-Fi and research labs?",
-          "What sports and transport facilities are available at Vignan University?",
-          "What hostel facilities are listed for Aditya University?",
-          "What facilities are listed for SRM University, AP?"
-        ] },
-        { label: "Placements", queries: [
-          "Which top companies visit KL University for placements?",
-          "What is the highest package offered at VIT-AP University?",
-          "What is the average placement package at Amrita Vishwa Vidyapeetham?",
-          "Which companies visit GITAM Deemed to be University for placements?",
-          "What placement information is listed for Aditya University?"
-        ] },
-        { label: "Scholarships", queries: [
-          "What scholarships does GGU Rajahmundry offer?",
-          "What need-based scholarships are available at Aditya University?",
-          "Which VidyaVision colleges offer merit fee waivers?",
-          "What scholarships are listed for KL University?",
-          "What merit scholarships does VIT-AP University offer?"
-        ] },
-        { label: "College Cutoffs", queries: [
-          "Which VidyaVision colleges have AP EAPCET cutoff records?",
-          "What GATE cutoff data is listed on VidyaVision?",
-          "Tell me about AP EAPCET cutoff data availability"
+        { label: "International", queries: [
+          "What are NSIC's International Cooperation Activities?",
+          "How does NSIC help MSMEs in global exhibitions and delegations?"
         ] }
       ]
     },
-    exams: {
-      description: "Get answer to your query related to dates, eligibility, results etc",
+    training: {
+      description: "Explore skill development, NTSC centres, technology incubation, and testing labs",
       pills: [
         { label: "All", queries: [
-          "What are the AP EAPCET important dates?",
-          "What is the AP EAPCET counselling process?",
-          "What is the exam pattern for JEE Main?",
-          "What is the eligibility for NEET UG?",
-          "What is the TG EAPCET syllabus?"
+          "Where are NSIC Technical Services Centres (NTSCs) located?",
+          "What training programmes are offered at NTSC Okhla, New Delhi?",
+          "What is NSIC's Technology Incubation (PPP Mode) programme?",
+          "What is the Entrepreneurship Orientation Programme (EOP)?",
+          "What services do NSIC Material Testing Labs provide?"
         ] },
-        { label: "Results", queries: [
-          "AP EAPCET result",
-          "TG EAPCET result",
-          "NEET UG result"
+        { label: "NTSC Centres", queries: [
+          "Tell me about NTSC Okhla, New Delhi",
+          "What courses are offered at NTSC Hyderabad?",
+          "Tell me about NTSC Chennai and NTSC Howrah",
+          "What training is available at NTSC Aligarh and NTSC Rajkot?",
+          "Tell me about NTSC Neemka, Faridabad and NTSC Rajpura"
         ] },
-        { label: "Important Dates", queries: [
-          "What are the JEE Main exam dates?",
-          "When is the TS EAMCET exam?",
-          "What are the NEET UG important dates?",
-          "What are the AP EAPCET important dates?"
+        { label: "Incubation & EOP", queries: [
+          "How does Technology Incubation in PPP Mode work?",
+          "What is the Entrepreneurship Orientation Programme (EOP)?"
+        ] },
+        { label: "Testing Labs", queries: [
+          "What accreditation do NSIC Material Testing Labs hold?",
+          "Which NTSC centres have Material Testing Labs?"
         ] }
       ]
     },
-    comparisons: {
-      description: "Compare colleges and courses",
+    tenders: {
+      description: "Find current tenders, project profiles, GST awareness, and MSME resources",
       pills: [
         { label: "All", queries: [
-          "Which has better placements, KL University or VIT-AP University?",
-          "Compare Aditya University and GGU Rajahmundry",
-          "What is the fee difference between KL University and SRM University, AP?",
-          "Which college has better facilities, GITAM University or Vignan University?"
+          "Where can I find current NSIC tenders?",
+          "What project profiles are available on NSIC?",
+          "What GST awareness resources does NSIC provide?",
+          "Where can I download NSIC application forms?"
         ] },
-        { label: "Compare Colleges", queries: [
-          "Which has better placements, KL University or VIT-AP University?",
-          "Compare Aditya University and GGU Rajahmundry",
-          "What is the fee difference between KL University and SRM University, AP?",
-          "Which college has better facilities, GITAM University or Vignan University?"
+        { label: "Tenders", queries: [
+          "Where can I find current NSIC tenders?",
+          "What is NSIC's Annual Procurement Plan?"
+        ] },
+        { label: "Project Profiles", queries: [
+          "What project profiles are available on NSIC?",
+          "Where can I find NSIC study reports and e-newsletters?"
         ] }
       ]
     },
-    topColleges: {
-      description: "Explore colleges by location, course",
+    corporate: {
+      description: "Learn about NSIC, head office contact details, branch offices, and policies",
       pills: [
         { label: "All", queries: [
-          "B.Tech colleges in Guntur",
-          "Private universities in Andhra Pradesh",
-          "MBA colleges in Visakhapatnam",
-          "Top B.Tech colleges in East Godavari"
+          "What is NSIC and what is its mission?",
+          "What is the NSIC Head Office address and phone number?",
+          "How can I find NSIC branch offices across India?",
+          "What is NSIC's Grievance Redressal mechanism?"
         ] },
-        { label: "Colleges by Location", queries: [
-          "B.Tech colleges in Hyderabad",
-          "MBA colleges in Guntur"
+        { label: "Contact & Offices", queries: [
+          "What is the NSIC Head Office address and working hours?",
+          "How can I find NSIC branch offices across India?",
+          "Who's Who in NSIC?"
         ] },
-        { label: "Top Ranked Colleges", queries: [
-          "Show B.Tech colleges in East Godavari",
-          "Private universities in Andhra Pradesh"
+        { label: "Corporate & RTI", queries: [
+          "How can I file an RTI with NSIC?",
+          "Tell me about NSIC's Quality Policy and CSR Policy",
+          "Where can I view NSIC Annual Reports?"
         ] }
       ]
     }
   };
 
-  var SESSION_KEY = "vv_chat_session_id";
+  var SESSION_KEY = "nsic_chat_session_id";
 
   function getSessionId() {
     try {
@@ -523,18 +500,18 @@
     var sendIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>';
 
     root.innerHTML =
-      '<button id="vv-chat-bubble" aria-label="Open VidyaVisionGPT" aria-expanded="false" aria-controls="vv-chat-panel">' +
+      '<button id="vv-chat-bubble" aria-label="Open NSIC Assistant" aria-expanded="false" aria-controls="vv-chat-panel">' +
       bubbleIcon +
       '<span id="vv-chat-badge"></span>' +
       '</button>' +
-      '<section id="vv-chat-panel" role="dialog" aria-modal="true" aria-label="VidyaVisionGPT">' +
+      '<section id="vv-chat-panel" role="dialog" aria-modal="true" aria-label="NSIC Assistant">' +
       '<header id="vv-chat-header">' +
       '<div class="vv-header-top">' +
       '<div class="vv-brand">' +
       '<div class="vv-avatar">' + logoMark + '</div>' +
       '<div class="vv-brand-text">' +
-      '<h2>VidyaVisionGPT</h2>' +
-      '<p>Your Higher Education Assistant</p>' +
+      '<h2>NSIC Assistant</h2>' +
+      '<p>MSME Support & Schemes Guide</p>' +
       '</div></div>' +
       '<div id="vv-header-actions">' +
       '<button class="vv-back-btn" id="vv-chat-back" type="button" aria-label="Back to topics" title="Back to topics" style="display:none;">' + backIcon + '</button>' +
@@ -542,10 +519,10 @@
       '</div></div>' +
       '<div class="vv-topic-bar">' +
       '<div class="vv-topic-pills" id="vv-topic-pills">' +
-      '<button class="vv-topic-pill active" data-index="0">Colleges</button>' +
-      '<button class="vv-topic-pill" data-index="1">Exams</button>' +
-      '<button class="vv-topic-pill" data-index="2">Comparisons</button>' +
-      '<button class="vv-topic-pill" data-index="3">Top Colleges</button>' +
+      '<button class="vv-topic-pill active" data-index="0">Schemes</button>' +
+      '<button class="vv-topic-pill" data-index="1">Training & NTSC</button>' +
+      '<button class="vv-topic-pill" data-index="2">Tenders & Info</button>' +
+      '<button class="vv-topic-pill" data-index="3">About & Offices</button>' +
       '</div>' +
       '</div>' +
       '</header>' +
@@ -553,12 +530,12 @@
       '<div id="vv-chat-messages"></div>' +
 
       '<div id="vv-chat-footer">' +
-      '<button id="vv-counselling-btn" type="button">Get Free Counselling</button>' +
+      '<button id="vv-counselling-btn" type="button">Request NSIC Callback</button>' +
       '<div id="vv-chat-inputbar">' +
-      '<textarea id="vv-chat-input" rows="1" placeholder="Ask your query about a college here..."></textarea>' +
+      '<textarea id="vv-chat-input" rows="1" placeholder="Ask your query about NSIC schemes or services..."></textarea>' +
       '<button id="vv-chat-send" aria-label="Send">' + sendIcon + '</button>' +
       '</div>' +
-      '<div class="vv-disclaimer">VidyaVisionGPT is experimental & accuracy might vary</div>' +
+      '<div class="vv-disclaimer">NSIC Assistant is experimental & accuracy might vary</div>' +
       '</div></section>';
 
     document.body.appendChild(root);
@@ -572,7 +549,7 @@
         var svg = avatar.querySelector("svg");
         if (svg) {
           probe.className = "vv-logo-img";
-          probe.alt = "VidyaVision";
+          probe.alt = "NSIC";
           avatar.classList.add("vv-avatar-logo");
           svg.parentNode.replaceChild(probe, svg);
         }
@@ -594,7 +571,7 @@
     var topicPillsEl = root.querySelector("#vv-topic-pills");
     var counsellingBtn = root.querySelector("#vv-counselling-btn");
     counsellingBtn.addEventListener("click", function () {
-      sendMessage("I want free counselling");
+      sendMessage("I want to request a callback from an NSIC representative");
     });
     var input = root.querySelector("#vv-chat-input");
     var sendBtn = root.querySelector("#vv-chat-send");
@@ -626,7 +603,7 @@
       var el = document.createElement("div");
       el.className = "vv-msg vv-msg-bot vv-msg-typing";
       el.id = "vv-chat-typing";
-      el.innerHTML = '<span>VidyaVision AI is thinking</span><div class="vv-typing-dots"><div class="vv-dot"></div><div class="vv-dot"></div><div class="vv-dot"></div></div>';
+      el.innerHTML = '<span>NSIC AI is thinking</span><div class="vv-typing-dots"><div class="vv-dot"></div><div class="vv-dot"></div><div class="vv-dot"></div></div>';
       messagesEl.appendChild(el);
     }
 
@@ -818,15 +795,15 @@
       var card = document.createElement("div");
       card.className = "vv-form-card";
       card.innerHTML =
-        '<div class="vv-form-title"><span>' + escapeHtml(titleText || "Request a counselor callback") + '</span><button class="vv-form-back" type="button">Back to chat</button></div>' +
-        '<p class="vv-form-description">Share your details to get personalized admission guidance from VidyaVision.</p>' +
+        '<div class="vv-form-title"><span>' + escapeHtml(titleText || "Request Callback from NSIC") + '</span><button class="vv-form-back" type="button">Back to chat</button></div>' +
+        '<p class="vv-form-description">Share your details to request a callback from an NSIC representative.</p>' +
         '<div class="vv-form-fields">' +
         '<div class="vv-field-group"><label class="vv-label" for="vv-lead-name">Full name</label><input type="text" class="vv-input" id="vv-lead-name" name="name" autocomplete="name" placeholder="Enter your name" required></div>' +
         '<div class="vv-field-group"><label class="vv-label" for="vv-lead-phone">Mobile number</label><input type="tel" class="vv-input" id="vv-lead-phone" name="phone" autocomplete="tel" placeholder="Enter your mobile number" required></div>' +
         '<div class="vv-field-group"><label class="vv-label" for="vv-lead-email">Email address (optional)</label><input type="email" class="vv-input" id="vv-lead-email" name="email" autocomplete="email" placeholder="Enter your email address"></div>' +
-        '<div class="vv-field-group"><label class="vv-label" for="vv-lead-interest">Course or interest</label><input type="text" class="vv-input" id="vv-lead-interest" name="interest" placeholder="Enter a course or area of interest"></div>' +
+        '<div class="vv-field-group"><label class="vv-label" for="vv-lead-interest">Scheme or service of interest</label><input type="text" class="vv-input" id="vv-lead-interest" name="interest" placeholder="e.g. SPRS, Raw Material Assistance, NTSC Training"></div>' +
         '</div>' +
-        '<button class="vv-submit-btn" id="vv-lead-submit" type="button">Request free callback</button>';
+        '<button class="vv-submit-btn" id="vv-lead-submit" type="button">Request callback</button>';
 
       card.querySelector(".vv-form-back").addEventListener("click", function (event) {
         event.stopPropagation();
@@ -848,7 +825,7 @@
           alert("Please enter your name and phone number!");
           return;
         }
-        var msg = "My name is " + name + ", phone: " + phone + (email ? ", email: " + email : "") + ". I am interested in: " + (interest || "General admission guidance") + ". Please connect me with a counselor.";
+        var msg = "My name is " + name + ", phone: " + phone + (email ? ", email: " + email : "") + ". I am interested in: " + (interest || "General NSIC enquiry") + ". Please have an NSIC representative contact me.";
         sendMessage(msg);
       });
 
@@ -856,27 +833,27 @@
       showMessageAtTop(card);
     }
 
-    var TAB_KEYS = ["colleges", "exams", "comparisons", "topColleges"];
+    var TAB_KEYS = ["schemes", "training", "tenders", "corporate"];
 
     var TAB_ICONS = {
-      colleges: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"></path></svg>',
-      exams: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0-2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h6"></path></svg>',
-      comparisons: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0-2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h6"></path></svg>',
-      topColleges: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"></path></svg>'
+      schemes: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0-2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h6"></path></svg>',
+      training: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"></path></svg>',
+      tenders: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0-2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h6"></path></svg>',
+      corporate: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"></path></svg>'
     };
 
     function renderWelcomeScreen(topicKey) {
       messagesEl.innerHTML = "";
       chatStarted = false;
 
-      var tab = TAB_KEYS.indexOf(topicKey) >= 0 ? topicKey : "colleges";
+      var tab = TAB_KEYS.indexOf(topicKey) >= 0 ? topicKey : "schemes";
       var data = PROMPT_DATA[tab];
       var pillIndex = 0;
 
       var arrowSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>';
 
       var wrap = document.createElement("div");
-      wrap.className = "vv-welcome" + (tab === "colleges" ? "" : " vv-welcome-compact");
+      wrap.className = "vv-welcome" + (tab === "schemes" ? "" : " vv-welcome-compact");
 
       var inner = document.createElement("div");
       inner.className = "vv-welcome-inner";
@@ -885,9 +862,9 @@
       contentEl.className = "vv-welcome-content";
 
       contentEl.innerHTML =
-        (tab === "colleges"
-          ? '<h1>Explore Colleges with <span class="vv-accent">VidyaVisionGPT</span></h1>' +
-            '<p class="vv-welcome-sub">Get quick, accurate information on admissions, fees, placements, cutoffs and more.</p>'
+        (tab === "schemes"
+          ? '<h1>Explore MSME Support with <span class="vv-accent">NSIC Assistant</span></h1>' +
+            '<p class="vv-welcome-sub">Get quick, accurate information on NSIC schemes, SPRS registration, finance, skill training, and offices.</p>'
           : "") +
         '<p class="vv-tab-desc">' + escapeHtml(data.description) + '</p>' +
         '<div class="vv-subpill-row" id="vv-subpill-row"></div>' +
@@ -897,7 +874,7 @@
         var item = document.createElement("button");
         item.className = "vv-prompt-item";
         item.setAttribute("data-query", escapeHtml(q));
-        item.innerHTML = (TAB_ICONS[tab] || TAB_ICONS.colleges) + '<span>' + escapeHtml(q) + '</span>' +
+        item.innerHTML = (TAB_ICONS[tab] || TAB_ICONS.schemes) + '<span>' + escapeHtml(q) + '</span>' +
           '<div class="vv-prompt-arrow">' + arrowSvg + '</div>';
         item.addEventListener("click", function(e) {
           e.preventDefault();
@@ -1057,7 +1034,7 @@
         data.relatedLinks.forEach(function (l) {
           var a = document.createElement("a");
           a.className = "vv-related-link";
-          a.href = safeHttpUrl(l.url, "https://www.vidyavision.com");
+          a.href = safeHttpUrl(l.url, "https://www.nsic.co.in");
           a.target = "_blank";
           a.rel = "noopener";
           a.textContent = l.label;
@@ -1123,7 +1100,7 @@
     topicPillsEl.querySelectorAll(".vv-topic-pill").forEach(function(pill) {
       pill.addEventListener("click", function() {
         var index = parseInt(pill.getAttribute("data-index"), 10);
-        var key = ["colleges", "exams", "comparisons", "topColleges"][index];
+        var key = ["schemes", "training", "tenders", "corporate"][index];
         topicPillsEl.querySelectorAll(".vv-topic-pill").forEach(function(p) {
           p.classList.remove("active");
           p.style.background = "";

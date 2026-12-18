@@ -53,7 +53,7 @@ app.use(express.static(path.join(__dirname, "..", "public")));
 
 function startServer(port) {
   const server = app.listen(port, () => {
-    console.log(`VidyaVision chatbot server listening on http://localhost:${port}`);
+    console.log(`NSIC chatbot server listening on http://localhost:${port}`);
     console.log(`LLM provider: ${config.llm.provider}  model: ${config.llm.model}`);
     if (!config.llm.apiKey) {
       console.warn("WARNING: LLM_API_KEY is not set — the app is running in local demo mode without a live LLM.");
