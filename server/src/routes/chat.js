@@ -242,8 +242,9 @@ function buildLocalKbFallback(query, scope) {
 
 router.post("/", async (req, res) => {
   try {
-    const { sessionId, message, language: rawLanguage } = req.body || {};
+    const { sessionId, message, language: rawLanguage, retrievalHint: rawHint } = req.body || {};
     const language = normalizeLanguage(rawLanguage);
+    const retrievalHint = typeof rawHint === "string" ? rawHint.trim().slice(0, 500) : "";
 
     if (!sessionId || typeof sessionId !== "string") {
       return res.status(400).json({ error: "sessionId is required" });
@@ -271,10 +272,13 @@ router.post("/", async (req, res) => {
         return { visibleReply: smallTalkReply, shouldStream: shouldStreamReply(false, smallTalkReply), cards: [], suggestions: [], faqs: [], relatedLinks: [] };
       }
 
-      const retrievalQuery = buildRetrievalQuery(session.history);
+      const effectiveQuery = retrievalHint || message;
+      const retrievalQuery = retrievalHint
+        ? `${retrievalHint} ${buildRetrievalQuery(session.history)}`
+        : buildRetrievalQuery(session.history);
       const kbContext = retrieveContext(retrievalQuery);
       const systemPrompt = buildSystemPrompt(kbContext, language);
-      const gateIntent = classifyIntent(message);
+      const gateIntent = classifyIntent(effectiveQuery);
       const previousHistory = session.history.slice(0, -1);
 
       let rawReply;
@@ -287,7 +291,7 @@ router.post("/", async (req, res) => {
         rawReply =
           'Please share your details below and an NSIC representative will get back to you. [[LEAD_FORM]]{"title":"Request Callback from NSIC"}[[/LEAD_FORM]] [[SUGGESTIONS]]["NSIC Head Office Contact","What is SPRS?","Raw Material Assistance"][[/SUGGESTIONS]]';
       } else {
-        const scope = decideQuestionScope(message, gateIntent.intent, kbContext, previousHistory);
+        const scope = decideQuestionScope(effectiveQuery, gateIntent.intent, kbContext, previousHistory);
         if (scope === "out-of-scope") {
           rawReply =
             'I can only help with information from NSIC (National Small Industries Corporation Ltd.), such as MSME schemes, SPRS registration, Raw Material Assistance, MSME Global Mart, NTSC training centres, tenders, and office contacts. [[SUGGESTIONS]]["What is SPRS?","Raw Material Assistance","NTSC Training Centres"][[/SUGGESTIONS]]';
@@ -321,7 +325,7 @@ router.post("/", async (req, res) => {
         shouldStream: shouldStreamReply(fromLlm, visibleReply),
         cards,
         suggestions,
-        faqs: pickFaqs(message),
+        faqs: language === "en" ? pickFaqs(effectiveQuery) : [],
         relatedLinks: buildRelatedLinks(retrievalQuery),
       };
     });
