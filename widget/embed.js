@@ -129,6 +129,15 @@
 
   var SESSION_KEY = "nsic_chat_session_id";
   var LANG_KEY = "nsic_chat_lang";
+  var VOICE_KEY = "nsic_chat_voice";
+  var VOICE_LOCALES = {
+    en: "en-IN",
+    hi: "hi-IN",
+    te: "te-IN",
+    ta: "ta-IN",
+    ml: "ml-IN",
+    kn: "kn-IN"
+  };
   var UI_TEXT = {
     en: {
       title: "NSIC Assistant",
@@ -158,7 +167,13 @@
       formInterest: "Scheme or service of interest",
       formInterestPh: "e.g. SPRS, Raw Material Assistance, NTSC Training",
       formSubmit: "Request callback",
-      formAlert: "Please enter your name and phone number!"
+      formAlert: "Please enter your name and phone number!",
+      voiceGreeting: "Namaste! Welcome to NSIC Assistant. How can I help you with MSME schemes and services today?",
+      voiceOn: "Voice enabled (click to mute)",
+      voiceOff: "Voice muted (click to enable)",
+      micTitle: "Speak your question",
+      listenLabel: "Listen",
+      stopLabel: "Stop"
     },
     hi: {
       title: "NSIC सहायक",
@@ -188,7 +203,13 @@
       formInterest: "रुचि की योजना या सेवा",
       formInterestPh: "जैसे SPRS, कच्चा माल सहायता, NTSC प्रशिक्षण",
       formSubmit: "कॉलबैक अनुरोध भेजें",
-      formAlert: "कृपया अपना नाम और मोबाइल नंबर दर्ज करें!"
+      formAlert: "कृपया अपना नाम और मोबाइल नंबर दर्ज करें!",
+      voiceGreeting: "नमस्ते! NSIC सहायक में आपका स्वागत है। आज मैं MSME योजनाओं और सेवाओं में आपकी क्या सहायता कर सकता हूँ?",
+      voiceOn: "आवाज़ चालू है (म्यूट करने के लिए क्लिक करें)",
+      voiceOff: "आवाज़ बंद है (चालू करने के लिए क्लिक करें)",
+      micTitle: "बोलकर पूछें",
+      listenLabel: "सुनें",
+      stopLabel: "रोकें"
     },
     te: {
       title: "NSIC అసిస్టెంట్",
@@ -218,7 +239,13 @@
       formInterest: "ఆసక్తి ఉన్న పథకం లేదా సేవ",
       formInterestPh: "ఉదా. SPRS, రా మెటీరియల్ సహాయం, NTSC శిక్షణ",
       formSubmit: "కాల్‌బ్యాಕ್ అభ్యర్థించండి",
-      formAlert: "దయచేసి మీ పేరు మరియు ఫోన్ నంబర్ నమోదు చేయండి!"
+      formAlert: "దయచేసి మీ పేరు మరియు ఫోన్ నంబర్ నమోదు చేయండి!",
+      voiceGreeting: "నమస్కారం! NSIC అసిస్టెంట్‌కు స్వాగతం. MSME పథకాలు మరియు సేవలలో నేను మీకు ఎలా సహాయపడగలను?",
+      voiceOn: "వాయిస్ ఆన్‌లో ఉంది (మ్యూట్ చేయడానికి క్లిక్ చేయండి)",
+      voiceOff: "వాయిస్ మ్యూట్‌లో ఉంది (ఆన్ చేయడానికి క్లిక్ చేయండి)",
+      micTitle: "మాట్లాడి అడగండి",
+      listenLabel: "వినండి",
+      stopLabel: "ఆపండి"
     },
     ta: {
       title: "NSIC உதவியாளர்",
@@ -248,7 +275,13 @@
       formInterest: "ஆர்வமுள்ள திட்டம் அல்லது சேவை",
       formInterestPh: "எ.கா. SPRS, மூலப்பொருள் உதவி, NTSC பயிற்சி",
       formSubmit: "அழைப்பு கோரவும்",
-      formAlert: "உங்கள் பெயர் மற்றும் தொலைபேசி எண்ணை உள்ளிடவும்!"
+      formAlert: "உங்கள் பெயர் மற்றும் தொலைபேசி எண்ணை உள்ளிடவும்!",
+      voiceGreeting: "வணக்கம்! NSIC உதவியாளருக்கு வரவேற்கிறோம். MSME திட்டங்கள் மற்றும் சேவைகளில் நான் உங்களுக்கு எவ்வாறு உதவ முடியும்?",
+      voiceOn: "குரல் இயக்கத்தில் உள்ளது (முடக்க கிளிக் செய்யவும்)",
+      voiceOff: "குரல் முடக்கப்பட்டுள்ளது (இயக்க கிளிக் செய்யவும்)",
+      micTitle: "பேசி கேளுங்கள்",
+      listenLabel: "கேளுங்கள்",
+      stopLabel: "நிறுத்து"
     },
     ml: {
       title: "NSIC അസിസ്റ്റന്റ്",
@@ -278,7 +311,13 @@
       formInterest: "താൽപ്പര്യമുള്ള പദ്ധതി അല്ലെങ്കിൽ സേവനം",
       formInterestPh: "ഉദാ. SPRS, അസംസ്കൃത വസ്തു സഹായം, NTSC പരിശീലനം",
       formSubmit: "കോൾബാക്ക് അഭ്യർത്ഥിക്കുക",
-      formAlert: "ദയവായി നിങ്ങളുടെ പേരും ഫോൺ നമ്പറും നൽകുക!"
+      formAlert: "ദയവായി നിങ്ങളുടെ പേരും ഫോൺ നമ്പറും നൽകുക!",
+      voiceGreeting: "നമസ്കാരം! NSIC അസിസ്റ്റന്റിലേക്ക് സ്വാഗതം. MSME പദ്ധതികളിലും സേവനങ്ങളിലും ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കാം?",
+      voiceOn: "ശബ്ദം ഓണാണ് (മ്യൂട്ട് ചെയ്യാൻ ക്ലിക്ക് ചെയ്യുക)",
+      voiceOff: "ശബ്ദം മ്യൂട്ടാണ് (ഓണാക്കാൻ ക്ലിക്ക് ചെയ്യുക)",
+      micTitle: "സംസാരിച്ച് ചോദിക്കുക",
+      listenLabel: "കേൾക്കുക",
+      stopLabel: "നിർത്തുക"
     },
     kn: {
       title: "NSIC ಸಹಾಯಕ",
@@ -308,7 +347,13 @@
       formInterest: "ಆಸಕ್ತಿಯ ಯೋಜನೆ ಅಥವಾ ಸೇವೆ",
       formInterestPh: "ಉದಾ. SPRS, ಕಚ್ಚಾ ವಸ್ತು ನೆರವು, NTSC ತರಬೇತಿ",
       formSubmit: "ಕಾಲ್‌ಬ್ಯಾಕ್ ವಿನಂತಿಸಿ",
-      formAlert: "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ!"
+      formAlert: "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ!",
+      voiceGreeting: "ನಮಸ್ಕಾರ! NSIC ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ. MSME ಯೋಜನೆಗಳು ಮತ್ತು ಸೇವೆಗಳಲ್ಲಿ ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?",
+      voiceOn: "ಧ್ವನಿ ಆನ್ ಆಗಿದೆ (ಮ್ಯೂಟ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ)",
+      voiceOff: "ಧ್ವನಿ ಮ್ಯೂಟ್ ಆಗಿದೆ (ಆನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ)",
+      micTitle: "ಮಾತನಾಡಿ ಕೇಳಿ",
+      listenLabel: "ಕೇಳಿ",
+      stopLabel: "ನಿಲ್ಲಿಸಿ"
     }
   };
 
@@ -843,9 +888,18 @@
 
       /* Footer input bar */
       "#vv-chat-footer{background:#fff;padding:12px 18px 14px;border-top:1px solid #f1f5f9}" +
-      "#vv-chat-inputbar{display:flex;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:5px 10px;transition:border-color .2s}" +
+      "#vv-chat-inputbar{display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:5px 10px;transition:border-color .2s}" +
       "#vv-chat-inputbar:focus-within{border-color:#e87a14}" +
       "#vv-chat-input{flex:1;border:none;background:transparent;padding:7px 0;font-size:14px;outline:none;resize:none;max-height:72px;font-family:inherit;color:#1e293b}" +
+      "#vv-chat-mic{background:transparent;color:#0b532d;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}" +
+      "#vv-chat-mic:hover{background:#ecf7f0}" +
+      "#vv-chat-mic.vv-listening{background:#e87a14;color:#fff;animation:vvPulseMic 1.2s infinite}" +
+      "@keyframes vvPulseMic{0%{box-shadow:0 0 0 0 rgba(232,122,20,.5)}70%{box-shadow:0 0 0 8px rgba(232,122,20,0)}100%{box-shadow:0 0 0 0 rgba(232,122,20,0)}}" +
+      ".vv-voice-btn{background:rgba(255,255,255,0.12);color:#fff;border:none;width:32px;height:32px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}" +
+      ".vv-voice-btn:hover{background:rgba(255,255,255,0.22)}" +
+      ".vv-voice-btn.vv-muted{opacity:0.65}" +
+      ".vv-msg-audio{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 9px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#0b532d;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .2s}" +
+      ".vv-msg-audio:hover{border-color:#e87a14;color:#e87a14;background:#fff4e6}" +
       "#vv-chat-send{background:#e87a14;color:#fff;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}" +
       "#vv-chat-send:hover{background:#cf680b}" +
       "#vv-chat-send:disabled{opacity:.4;cursor:not-allowed}" +
@@ -883,6 +937,9 @@
     var closeIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"></path></svg>';
     var backIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>';
     var sendIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>';
+    var micIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>';
+    var voiceOnIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+    var voiceOffIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
 
     root.innerHTML =
       '<button id="vv-chat-bubble" aria-label="Open NSIC Assistant" aria-expanded="false" aria-controls="vv-chat-panel">' +
@@ -907,6 +964,7 @@
       '<option value="ml">മലയാളം</option>' +
       '<option value="kn">ಕನ್ನಡ</option>' +
       '</select>' +
+      '<button class="vv-voice-btn" id="vv-voice-toggle" type="button" aria-label="Toggle voice" title="Voice">' + voiceOnIcon + '</button>' +
       '<button class="vv-back-btn" id="vv-chat-back" type="button" aria-label="Back to topics" title="Back to topics" style="display:none;">' + backIcon + '</button>' +
       '<button class="vv-close-btn" id="vv-chat-close" type="button" aria-label="Close chat" title="Close">' + closeIcon + '</button>' +
       '</div></div>' +
@@ -926,6 +984,7 @@
       '<button id="vv-counselling-btn" type="button">Request NSIC Callback</button>' +
       '<div id="vv-chat-inputbar">' +
       '<textarea id="vv-chat-input" rows="1" placeholder="Ask your query about NSIC schemes or services..."></textarea>' +
+      '<button id="vv-chat-mic" type="button" aria-label="Voice input" title="Speak your question">' + micIcon + '</button>' +
       '<button id="vv-chat-send" aria-label="Send">' + sendIcon + '</button>' +
       '</div>' +
       '<div class="vv-disclaimer">NSIC Assistant is experimental & accuracy might vary</div>' +
@@ -971,6 +1030,8 @@
     var sessionId = getSessionId();
     var currentLang = getSavedLanguage();
     var langSelect = root.querySelector("#vv-lang-select");
+    var voiceBtn = root.querySelector("#vv-voice-toggle");
+    var micBtn = root.querySelector("#vv-chat-mic");
     var titleEl = root.querySelector(".vv-brand-text h2");
     var subtitleEl = root.querySelector(".vv-brand-text p");
     var disclaimerEl = root.querySelector(".vv-disclaimer");
@@ -978,9 +1039,124 @@
     var opened = false;
     var chatStarted = false;
     var currentTopicKey = "schemes";
+    var voiceEnabled = (function () {
+      try { return window.localStorage.getItem(VOICE_KEY) !== "off"; } catch (e) { return true; }
+    })();
+    var greetedSession = false;
 
     function getUi() {
       return UI_TEXT[currentLang] || UI_TEXT.en;
+    }
+
+    function cleanSpeechText(raw) {
+      return String(raw || "")
+        .replace(/https?:\/\/[^\s]+/g, "")
+        .replace(/[*_`#|]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function stopSpeaking() {
+      try {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+
+    function pickVoiceForLang(locale) {
+      try {
+        if (!window.speechSynthesis) return null;
+        var voices = window.speechSynthesis.getVoices() || [];
+        var exact = voices.find(function (v) { return v.lang && v.lang.toLowerCase() === locale.toLowerCase(); });
+        if (exact) return exact;
+        var prefix = locale.split("-")[0].toLowerCase();
+        return voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0; }) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function speakText(raw, langOverride) {
+      try {
+        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") return;
+        var text = cleanSpeechText(raw);
+        if (!text) return;
+        stopSpeaking();
+        var langCode = langOverride || currentLang;
+        var locale = VOICE_LOCALES[langCode] || "en-IN";
+        var utter = new window.SpeechSynthesisUtterance(text);
+        utter.lang = locale;
+        utter.rate = 1;
+        var voice = pickVoiceForLang(locale);
+        if (voice) utter.voice = voice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function speakGreeting() {
+      if (!voiceEnabled) return;
+      speakText(getUi().voiceGreeting, currentLang);
+    }
+
+    function updateVoiceButton() {
+      if (!voiceBtn) return;
+      var ui = getUi();
+      voiceBtn.classList.toggle("vv-muted", !voiceEnabled);
+      voiceBtn.innerHTML = voiceEnabled
+        ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>'
+        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+      voiceBtn.title = voiceEnabled ? ui.voiceOn : ui.voiceOff;
+      voiceBtn.setAttribute("aria-label", voiceBtn.title);
+    }
+
+    if (voiceBtn) {
+      voiceBtn.addEventListener("click", function () {
+        voiceEnabled = !voiceEnabled;
+        try { window.localStorage.setItem(VOICE_KEY, voiceEnabled ? "on" : "off"); } catch (e) {}
+        updateVoiceButton();
+        if (!voiceEnabled) {
+          stopSpeaking();
+        } else {
+          speakGreeting();
+        }
+      });
+    }
+
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (micBtn && !SpeechRecognition) {
+      micBtn.style.display = "none";
+    } else if (micBtn && SpeechRecognition) {
+      var activeRecognition = null;
+      micBtn.addEventListener("click", function () {
+        if (activeRecognition) {
+          try { activeRecognition.stop(); } catch (e) {}
+          return;
+        }
+        stopSpeaking();
+        var rec = new SpeechRecognition();
+        activeRecognition = rec;
+        rec.lang = VOICE_LOCALES[currentLang] || "en-IN";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        micBtn.classList.add("vv-listening");
+        rec.onresult = function (event) {
+          var transcript = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : "";
+          if (transcript && transcript.trim()) {
+            sendMessage(transcript.trim());
+          }
+        };
+        rec.onerror = function () {
+          micBtn.classList.remove("vv-listening");
+          activeRecognition = null;
+        };
+        rec.onend = function () {
+          micBtn.classList.remove("vv-listening");
+          activeRecognition = null;
+        };
+        try { rec.start(); } catch (e) {
+          micBtn.classList.remove("vv-listening");
+          activeRecognition = null;
+        }
+      });
     }
 
     function applyLanguageUi() {
@@ -991,6 +1167,11 @@
       if (counsellingBtn) counsellingBtn.textContent = ui.callbackBtn;
       if (input) input.placeholder = ui.placeholder;
       if (disclaimerEl) disclaimerEl.textContent = ui.disclaimer;
+      if (micBtn) {
+        micBtn.title = ui.micTitle;
+        micBtn.setAttribute("aria-label", ui.micTitle);
+      }
+      updateVoiceButton();
       var pills = topicPillsEl.querySelectorAll(".vv-topic-pill");
       for (var i = 0; i < pills.length; i++) {
         if (ui.tabs[i]) pills[i].textContent = ui.tabs[i];
@@ -1006,15 +1187,35 @@
         if (!chatStarted) {
           renderWelcomeScreen(currentTopicKey);
         }
+        speakGreeting();
       });
     }
     applyLanguageUi();
+
+    function attachAudioButton(el, rawText) {
+      if (!el || !window.speechSynthesis) return;
+      var existing = el.querySelector(".vv-msg-audio");
+      if (existing) existing.remove();
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vv-msg-audio";
+      btn.textContent = "\uD83D\uDD0A " + getUi().listenLabel;
+      btn.addEventListener("click", function () {
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          stopSpeaking();
+        } else {
+          speakText(rawText, currentLang);
+        }
+      });
+      el.appendChild(btn);
+    }
 
     function appendMessage(text, sender) {
       var el = document.createElement("div");
       el.className = "vv-msg " + (sender === "user" ? "vv-msg-user" : "vv-msg-bot");
       el.innerHTML = renderMessageHtml(text);
       if (el.querySelector(".vv-table-wrap")) el.classList.add("vv-msg-wide");
+      if (sender === "bot") attachAudioButton(el, text);
       messagesEl.appendChild(el);
       return el;
     }
@@ -1428,6 +1629,10 @@
           raw += decoder.decode();
           hideTyping();
           if (!botEl) appendMessage(getUi().errorGeneric, "bot");
+          if (botEl && shown) {
+            attachAudioButton(botEl, shown);
+            if (voiceEnabled) speakText(shown, currentLang);
+          }
           var metaAt = raw.indexOf(SEP);
           var meta = null;
           if (metaAt !== -1) {
@@ -1443,7 +1648,10 @@
         if (!res.ok) {
           appendMessage(data.error || getUi().errorGeneric, "bot");
         } else {
-          if (data.reply) appendMessage(data.reply, "bot");
+          if (data.reply) {
+            appendMessage(data.reply, "bot");
+            if (voiceEnabled) speakText(data.reply, currentLang);
+          }
           renderAnswerExtras(data);
         }
       } catch (e) {
@@ -1517,6 +1725,11 @@
         if (opened && (!chatStarted || messagesEl.children.length === 0)) {
           renderWelcomeScreen();
         }
+        if (opened && !greetedSession) {
+          greetedSession = true;
+          speakGreeting();
+        }
+        if (!opened) stopSpeaking();
         if (opened) input.focus();
       });
     }
@@ -1531,6 +1744,7 @@
 
     closeBtn.addEventListener("click", function () {
       opened = false;
+      stopSpeaking();
       panel.classList.remove("vv-open");
       if (bubble) {
         bubble.setAttribute("aria-expanded", "false");
