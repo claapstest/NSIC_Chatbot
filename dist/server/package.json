@@ -1,15 +1,13 @@
 {
-  "name": "vidyavision-chatbot-server",
+  "name": "nsic-chatbot-server",
   "version": "1.0.0",
-  "description": "Backend for the VidyaVision website chatbot (Q&A, university suggestions, lead capture)",
+  "description": "Backend for the NSIC website chatbot (MSME schemes, SPRS, NTSC training, lead capture)",
   "type": "commonjs",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "import:site": "node scripts/import-vidyavision.js",
-    "import:telangana": "node scripts/scrape-telangana-colleges.js",
-    "import:profiles": "node scripts/scrape-college-profiles.js"
+    "import:site": "python scripts/scrape-nsic.py && python scripts/build-nsic-kb.py"
   },
   "dependencies": {
     "cors": "^2.8.5",
