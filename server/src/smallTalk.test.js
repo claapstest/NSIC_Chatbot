@@ -8,10 +8,8 @@ test("replies naturally to greetings and NSIC identity questions", () => {
   assert.strictEqual(getSmallTalkReply("What is SPRS?"), "");
 });
 
-test("supports Hindi, Telugu, Tamil, Malayalam, and Kannada greetings", () => {
-  assert.match(getSmallTalkReply("Hi", "hi"), /NSIC/);
-  assert.match(getSmallTalkReply("Hi", "te"), /NSIC/);
-  assert.match(getSmallTalkReply("Hi", "ta"), /NSIC/);
-  assert.match(getSmallTalkReply("Hi", "ml"), /NSIC/);
-  assert.match(getSmallTalkReply("Hi", "kn"), /NSIC/);
+test("supports Hindi and Telugu greetings and falls back unsupported codes to English", () => {
+  assert.match(getSmallTalkReply("Hi", "hi"), /नमस्ते/);
+  assert.match(getSmallTalkReply("Hi", "te"), /నమస్కారం/);
+  assert.match(getSmallTalkReply("Hi", "ta"), /Welcome to NSIC/i);
 });

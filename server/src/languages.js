@@ -2,9 +2,6 @@ const SUPPORTED_LANGUAGES = {
   en: { code: "en", name: "English", nativeName: "English" },
   hi: { code: "hi", name: "Hindi", nativeName: "हिन्दी" },
   te: { code: "te", name: "Telugu", nativeName: "తెలుగు" },
-  ta: { code: "ta", name: "Tamil", nativeName: "தமிழ்" },
-  ml: { code: "ml", name: "Malayalam", nativeName: "മലയാളം" },
-  kn: { code: "kn", name: "Kannada", nativeName: "ಕನ್ನಡ" },
 };
 
 function normalizeLanguage(lang) {

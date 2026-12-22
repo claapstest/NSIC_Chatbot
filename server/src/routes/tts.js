@@ -8,9 +8,6 @@ const NEURAL_VOICES = {
   en: "en-IN-NeerjaNeural",
   hi: "hi-IN-SwaraNeural",
   te: "te-IN-ShrutiNeural",
-  ta: "ta-IN-PallaviNeural",
-  ml: "ml-IN-SobhanaNeural",
-  kn: "kn-IN-SapnaNeural",
 };
 
 const MAX_CACHE_ENTRIES = 80;
@@ -49,6 +46,27 @@ async function synthesizeNeuralMp3(text, language) {
   const cacheKey = `${lang}:${clean}`;
   const cached = getCachedAudio(cacheKey);
   if (cached) return cached;
+
+  // Optional external Indic-Speak server if configured (bodhan-ai/indic-speak requires GPU/Python)
+  if (process.env.INDIC_SPEAK_API_URL) {
+    try {
+      const ext = await fetch(process.env.INDIC_SPEAK_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ text: clean, language: lang }),
+      });
+      if (ext.ok) {
+        const buf = Buffer.from(await ext.arrayBuffer());
+        if (buf.length > 0) {
+          setCachedAudio(cacheKey, buf);
+          return buf;
+        }
+      }
+    } catch (e) {
+      console.warn("[tts] INDIC_SPEAK_API_URL failed, falling back to neural voice:", e.message);
+    }
+  }
 
   const tts = new MsEdgeTTS();
   try {
