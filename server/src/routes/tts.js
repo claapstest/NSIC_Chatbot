@@ -5,7 +5,7 @@ const { normalizeLanguage } = require("../languages");
 const router = express.Router();
 
 const NEURAL_VOICES = {
-  en: "en-IN-PrabhatNeural",
+  en: "en-US-BrianMultilingualNeural",
   hi: "hi-IN-MadhurNeural",
   te: "te-IN-ShrutiNeural",
 };

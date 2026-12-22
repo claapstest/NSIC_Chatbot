@@ -839,7 +839,7 @@
     var greetingPlayers = {};
     ["en", "hi", "te"].forEach(function (code) {
       try {
-        var a = new Audio(API_BASE + "/widget/greetings/" + code + ".mp3?v=20261222-male");
+        var a = new Audio(API_BASE + "/widget/greetings/" + code + ".mp3?v=20261222-brian");
         a.preload = "auto";
         greetingPlayers[code] = a;
       } catch (e) {}
@@ -989,9 +989,10 @@
     }
 
     if (voiceBtn) {
-      voiceBtn.addEventListener("click", function () {
+      voiceBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
         voiceEnabled = !voiceEnabled;
-        try { window.localStorage.setItem(VOICE_KEY, voiceEnabled ? "on" : "off"); } catch (e) {}
+        try { window.localStorage.setItem(VOICE_KEY, voiceEnabled ? "on" : "off"); } catch (err) {}
         updateVoiceButton();
         if (!voiceEnabled) {
           stopSpeaking();
@@ -1687,7 +1688,10 @@
     });
 
     document.addEventListener("click", function (e) {
-      if (opened && !root.contains(e.target)) closeBtn.click();
+      if (!opened) return;
+      if (!e.target || !e.target.isConnected) return;
+      if (e.composedPath && e.composedPath().indexOf(root) !== -1) return;
+      if (!root.contains(e.target)) closeBtn.click();
     });
   }
 
