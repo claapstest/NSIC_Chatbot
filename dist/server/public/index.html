@@ -3,21 +3,235 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NSIC Assistant</title>
+  <title>The National Small Industries Corporation Ltd. (NSIC) — Chatbot Demo</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%;
-      width: 100%;
-      background: #ffffff;
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, Helvetica, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    .nsic-utility {
+      height: 36px;
+      background: linear-gradient(90deg, #f5b800 0%, #e87a14 55%, #d94e1f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 32px;
+      color: #fff;
+      font-size: 12.5px;
+      gap: 18px;
+    }
+    .nsic-header {
+      background: #fff;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #e87a14;
+    }
+    .nsic-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .nsic-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+    .nsic-brand h1 {
+      font-size: 21px;
+      font-weight: 700;
+      color: #e07016;
+      margin-bottom: 2px;
+    }
+    .nsic-brand p {
+      font-size: 12.5px;
+      color: #475569;
+    }
+    .nsic-ministry {
+      text-align: right;
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+    .nsic-nav {
+      background: #d1d5db;
+      padding: 0 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .nsic-nav a {
+      display: inline-block;
+      padding: 11px 2px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+      text-decoration: none;
+    }
+    .nsic-nav a:hover { color: #0b532d; }
+    .nsic-container {
+      max-width: 1160px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+    .nsic-banner {
+      border-radius: 14px;
       overflow: hidden;
+      background: linear-gradient(115deg, #f59316 0%, #e87a14 26%, #ffffff 26.2%, #ffffff 27%, #0b532d 27.2%, #06351c 100%);
+      color: #fff;
+      padding: 48px 44px;
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      box-shadow: 0 12px 30px rgba(11, 83, 45, 0.16);
+      margin-bottom: 28px;
+    }
+    .nsic-banner-badge {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: #fff;
+      border: 6px solid #f59316;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #0b532d;
+      font-weight: 800;
+      font-size: 14px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+    .nsic-banner-copy {
+      margin-left: 30px;
+    }
+    .nsic-banner-copy h2 {
+      font-size: 38px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .nsic-banner-copy p {
+      font-size: 20px;
+      line-height: 1.45;
+      color: #fde047;
+      max-width: 680px;
+    }
+    .nsic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .nsic-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid #0b532d;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .nsic-card h3 {
+      font-size: 15.5px;
+      color: #0b532d;
+      margin-bottom: 6px;
+    }
+    .nsic-card p {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    @media (max-width: 768px) {
+      .nsic-banner {
+        flex-direction: column;
+        background: linear-gradient(160deg, #0b532d 0%, #06351c 100%);
+        padding: 28px 22px;
+        text-align: center;
+      }
+      .nsic-banner-copy { margin-left: 0; }
+      .nsic-banner-copy h2 { font-size: 28px; }
+      .nsic-banner-copy p { font-size: 16px; }
+      .nsic-ministry { display: none; }
     }
   </style>
 </head>
 <body>
+  <div class="nsic-utility">
+    <span>Ministry of Micro, Small &amp; Medium Enterprises, Govt. of India</span>
+  </div>
 
-  <!-- Floating Chatbot Widget Embed -->
-  <script src="/widget/embed.js?v=20261113-export" async></script>
+  <header class="nsic-header">
+    <div class="nsic-brand">
+      <div class="nsic-logo" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 64 64">
+          <polygon points="32,8 54,28 10,28" fill="#e87a14"></polygon>
+          <polygon points="32,26 54,46 10,46" fill="#0b532d"></polygon>
+          <rect x="14" y="50" width="36" height="5" rx="2.5" fill="#f5b800"></rect>
+        </svg>
+      </div>
+      <div>
+        <h1>The National Small Industries Corporation Ltd.</h1>
+        <p>Schedule - A, Government of India Enterprise — Ministry of MSME</p>
+      </div>
+    </div>
+    <div class="nsic-ministry">
+      GOVERNMENT OF INDIA<br />MINISTRY OF MSME
+    </div>
+  </header>
 
+  <nav class="nsic-nav" aria-label="NSIC Navigation">
+    <a href="https://www.nsic.co.in/" target="_blank" rel="noopener">Home</a>
+    <a href="https://www.nsic.co.in/Corporate/AboutUs" target="_blank" rel="noopener">About NSIC</a>
+    <a href="https://www.nsic.co.in/Schemes/SinglePointRegistration" target="_blank" rel="noopener">Schemes</a>
+    <a href="https://www.nsic.co.in/NTSC/Index" target="_blank" rel="noopener">NTSC</a>
+    <a href="https://www.nsic.co.in/Media/Index" target="_blank" rel="noopener">Media &amp; News</a>
+    <a href="https://www.nsic.co.in/Tenders/Index" target="_blank" rel="noopener">Tenders</a>
+    <a href="https://www.nsic.co.in/Corporate/ContactUs" target="_blank" rel="noopener">Contact Us</a>
+  </nav>
+
+  <main class="nsic-container">
+    <section class="nsic-banner">
+      <div class="nsic-banner-badge">
+        <span>एन एस आई सी</span>
+        <span>NSIC</span>
+      </div>
+      <div class="nsic-banner-copy">
+        <h2>Vision</h2>
+        <p>“To be a premier Organization fostering the growth of Micro, Small and Medium Enterprises (MSMEs) Sector”</p>
+      </div>
+    </section>
+
+    <section class="nsic-grid">
+      <div class="nsic-card">
+        <h3>Single Point Registration (SPRS)</h3>
+        <p>Enlistment of Micro &amp; Small Enterprises for participation in Government Purchases under the Public Procurement Policy.</p>
+      </div>
+      <div class="nsic-card">
+        <h3>Raw Material Assistance</h3>
+        <p>Financing the purchase of indigenous and imported raw materials against Bank Guarantee with credit support up to 180 days.</p>
+      </div>
+      <div class="nsic-card">
+        <h3>MSME Global Mart</h3>
+        <p>B2B e-Marketing portal and ICT digital services helping MSMEs showcase products and connect with global buyers.</p>
+      </div>
+      <div class="nsic-card">
+        <h3>Skill Training &amp; NTSC</h3>
+        <p>NSIC Technical Services Centres offering industry-oriented training, technology incubation, and NABL/BIS testing labs.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating NSIC Assistant Widget -->
+  <script src="/widget/embed.js?v=20261222" async></script>
 </body>
 </html>
