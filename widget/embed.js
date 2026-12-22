@@ -1612,12 +1612,12 @@
         if (opened && (!chatStarted || messagesEl.children.length === 0)) {
           renderWelcomeScreen();
         }
-        if (opened && !greetedSession) {
-          greetedSession = true;
+        if (opened) {
           speakGreeting();
+          input.focus();
+        } else {
+          stopSpeaking();
         }
-        if (!opened) stopSpeaking();
-        if (opened) input.focus();
       });
     }
 
