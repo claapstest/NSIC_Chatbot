@@ -5,6 +5,7 @@ const path = require("path");
 const config = require("./config");
 const chatRoute = require("./routes/chat");
 const leadsRoute = require("./routes/leads");
+const ttsRoute = require("./routes/tts");
 
 const app = express();
 
@@ -37,7 +38,16 @@ const chatLimiter = rateLimit({
   message: { error: "Too many requests. Please wait a moment." },
 });
 
+const ttsLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many audio requests. Please wait a moment." },
+});
+
 app.use("/api/chat", chatLimiter, chatRoute);
+app.use("/api/tts", ttsLimiter, ttsRoute);
 app.use("/api/admin/leads", leadsRoute);
 
 // Serve the embeddable widget files (embed.js, widget.css) directly from

@@ -1064,7 +1064,27 @@
         .trim();
     }
 
+    var currentAudio = null;
+    var currentAudioUrl = null;
+    var speakSeq = 0;
+
+    function isAudioPlaying() {
+      return Boolean((currentAudio && !currentAudio.paused) || (window.speechSynthesis && window.speechSynthesis.speaking));
+    }
+
     function stopSpeaking() {
+      speakSeq++;
+      try {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          currentAudio = null;
+        }
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+      } catch (e) {}
       try {
         if (window.speechSynthesis) window.speechSynthesis.cancel();
       } catch (e) {}
@@ -1127,13 +1147,44 @@
       }
     }
 
-    function speakText(raw, langOverride) {
+    async function speakText(raw, langOverride) {
+      var text = cleanSpeechText(raw);
+      if (!text) return;
+      stopSpeaking();
+      var mySeq = speakSeq;
+      var langCode = langOverride || currentLang;
+
+      try {
+        var res = await fetch(API_BASE + "/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text.slice(0, 1200), language: langCode })
+        });
+        if (mySeq !== speakSeq) return;
+        if (res.ok) {
+          var blob = await res.blob();
+          if (mySeq !== speakSeq) return;
+          var url = URL.createObjectURL(blob);
+          currentAudioUrl = url;
+          var audio = new Audio(url);
+          currentAudio = audio;
+          audio.onended = function () {
+            if (currentAudio === audio) {
+              currentAudio = null;
+              if (currentAudioUrl === url) {
+                URL.revokeObjectURL(url);
+                currentAudioUrl = null;
+              }
+            }
+          };
+          await audio.play();
+          return;
+        }
+      } catch (e) {}
+
+      if (mySeq !== speakSeq) return;
       try {
         if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") return;
-        var text = cleanSpeechText(raw);
-        if (!text) return;
-        stopSpeaking();
-        var langCode = langOverride || currentLang;
         var locale = VOICE_LOCALES[langCode] || "en-IN";
         var utter = new window.SpeechSynthesisUtterance(text);
         utter.lang = locale;
@@ -1250,7 +1301,7 @@
     applyLanguageUi();
 
     function attachAudioButton(el, rawText) {
-      if (!el || !window.speechSynthesis) return;
+      if (!el) return;
       var existing = el.querySelector(".vv-msg-audio");
       if (existing) existing.remove();
       var btn = document.createElement("button");
@@ -1258,7 +1309,7 @@
       btn.className = "vv-msg-audio";
       btn.textContent = "\uD83D\uDD0A " + getUi().listenLabel;
       btn.addEventListener("click", function () {
-        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        if (isAudioPlaying()) {
           stopSpeaking();
         } else {
           speakText(rawText, currentLang);
