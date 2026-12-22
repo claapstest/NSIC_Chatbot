@@ -1429,6 +1429,7 @@
           b.textContent = tPill ? tPill.label : p.label;
           b.addEventListener("click", function(e) {
             e.stopPropagation();
+            stopSpeaking();
             pillIndex = i;
             renderSubpills();
             renderChips();
@@ -1449,6 +1450,7 @@
       var text = (typeof overrideText === "string" ? overrideText : input.value).trim();
       if (!text || sending) return;
 
+      stopSpeaking();
       opened = true;
       panel.classList.add("vv-open");
       if (bubble) bubble.setAttribute("aria-expanded", "true");
