@@ -1057,7 +1057,9 @@
     function cleanSpeechText(raw) {
       return String(raw || "")
         .replace(/https?:\/\/[^\s]+/g, "")
-        .replace(/[*_`#|]/g, " ")
+        .replace(/\|/g, ", ")
+        .replace(/[-]{2,}/g, " ")
+        .replace(/[*_`#]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
     }
@@ -1068,14 +1070,58 @@
       } catch (e) {}
     }
 
+    var cachedVoices = [];
+    function refreshVoices() {
+      try {
+        if (window.speechSynthesis) {
+          var list = window.speechSynthesis.getVoices() || [];
+          if (list.length) cachedVoices = list;
+        }
+      } catch (e) {}
+    }
+    refreshVoices();
+    try {
+      if (window.speechSynthesis && typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+      } else if (window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+    } catch (e) {}
+
+    function scoreVoice(v, locale, prefix) {
+      var name = String(v.name || "").toLowerCase();
+      var lang = String(v.lang || "").toLowerCase();
+      if (lang.indexOf(prefix) !== 0) return -1;
+
+      var score = 10;
+      if (lang === locale.toLowerCase()) score += 40;
+      if (/natural|neural/.test(name)) score += 120;
+      if (/online/.test(name)) score += 40;
+      if (/google/.test(name)) score += 90;
+      if (/wavenet|enhanced|premium|studio/.test(name)) score += 80;
+      if (!v.localService) score += 25;
+      if (/neerja|swara|shruti|pallavi|sobhana|sapna|aditi|raveena|aria|jenny|sonia/.test(name)) score += 30;
+      if (/prabhat|madhur|mohan|valluvar|midhun|gagan/.test(name)) score += 20;
+      if (/ravi|heera|david|zira|mark|espeak/.test(name)) score -= 30;
+      return score;
+    }
+
     function pickVoiceForLang(locale) {
       try {
-        if (!window.speechSynthesis) return null;
-        var voices = window.speechSynthesis.getVoices() || [];
-        var exact = voices.find(function (v) { return v.lang && v.lang.toLowerCase() === locale.toLowerCase(); });
-        if (exact) return exact;
+        if (!cachedVoices.length) refreshVoices();
+        var voices = cachedVoices;
+        if (!voices.length) return null;
         var prefix = locale.split("-")[0].toLowerCase();
-        return voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0; }) || null;
+        var best = null;
+        var bestScore = -1;
+        for (var i = 0; i < voices.length; i++) {
+          var s = scoreVoice(voices[i], locale, prefix);
+          if (s > bestScore) {
+            bestScore = s;
+            best = voices[i];
+          }
+        }
+        return best;
       } catch (e) {
         return null;
       }
@@ -1091,7 +1137,8 @@
         var locale = VOICE_LOCALES[langCode] || "en-IN";
         var utter = new window.SpeechSynthesisUtterance(text);
         utter.lang = locale;
-        utter.rate = 1;
+        utter.rate = 0.96;
+        utter.pitch = 1.02;
         var voice = pickVoiceForLang(locale);
         if (voice) utter.voice = voice;
         window.speechSynthesis.speak(utter);

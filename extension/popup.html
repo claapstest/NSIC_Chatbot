@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { font-family: Arial, sans-serif; width: 290px; padding: 12px; margin: 0; color: #1e293b; }
+    h3 { margin: 0 0 8px; font-size: 14px; color: #0b532d; }
+    label { display: block; font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; margin-bottom: 8px; }
+    button { width: 100%; padding: 8px; border: none; border-radius: 6px; background: #e87a14; color: #fff; font-weight: 700; cursor: pointer; font-size: 12px; }
+    button:hover { background: #cf680b; }
+    .status { margin-top: 6px; font-size: 11px; color: #0b532d; min-height: 14px; }
+  </style>
+</head>
+<body>
+  <h3>NSIC Assistant Demo</h3>
+  <label for="apiBase">Chatbot Server URL (Render):</label>
+  <input id="apiBase" type="url" placeholder="https://nsic-chatbot.onrender.com" />
+  <button id="saveBtn" type="button">Save &amp; Reload NSIC Tab</button>
+  <div class="status" id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "NSIC Assistant Demo",
+  "version": "1.0.0",
+  "description": "Displays the NSIC Assistant chatbot widget hovering on top of https://www.nsic.co.in/ for live demos.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.nsic.co.in/*", "https://nsic.co.in/*"],
+  "action": {
+    "default_title": "NSIC Assistant Settings",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.nsic.co.in/*", "https://nsic.co.in/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
