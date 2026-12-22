@@ -53,8 +53,13 @@ app.use("/api/admin/leads", leadsRoute);
 // Serve the embeddable widget files (embed.js, widget.css) directly from
 // this server so a site only needs one <script src=".../widget/embed.js">.
 // Prefer the obfuscated production bundle when it has been built.
-app.use("/widget", express.static(path.join(__dirname, "..", "..", "widget", "dist")));
-app.use("/widget", express.static(path.join(__dirname, "..", "..", "widget")));
+const widgetStaticOpts = {
+  setHeaders: (res) => {
+    res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  },
+};
+app.use("/widget", express.static(path.join(__dirname, "..", "..", "widget", "dist"), widgetStaticOpts));
+app.use("/widget", express.static(path.join(__dirname, "..", "..", "widget"), widgetStaticOpts));
 
 // Local test/demo page (server/public/index.html) — lets you try the widget
 // at http://localhost:PORT/ without needing a separate website. Not part of

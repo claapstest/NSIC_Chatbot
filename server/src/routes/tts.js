@@ -5,8 +5,8 @@ const { normalizeLanguage } = require("../languages");
 const router = express.Router();
 
 const NEURAL_VOICES = {
-  en: "en-IN-NeerjaNeural",
-  hi: "hi-IN-SwaraNeural",
+  en: "en-IN-NeerjaExpressiveNeural",
+  hi: "hi-IN-MadhurNeural",
   te: "te-IN-ShrutiNeural",
 };
 
@@ -70,8 +70,8 @@ async function synthesizeNeuralMp3(text, language) {
 
   const tts = new MsEdgeTTS();
   try {
-    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(clean, { rate: "-2%", pitch: "+0Hz" });
+    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(clean, { rate: "+0%", pitch: "+0Hz" });
     const chunks = [];
     for await (const chunk of audioStream) {
       chunks.push(chunk);

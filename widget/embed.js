@@ -839,7 +839,7 @@
     var greetingPlayers = {};
     ["en", "hi", "te"].forEach(function (code) {
       try {
-        var a = new Audio(API_BASE + "/widget/greetings/" + code + ".mp3");
+        var a = new Audio(API_BASE + "/widget/greetings/" + code + ".mp3?v=20261222-expressive");
         a.preload = "auto";
         greetingPlayers[code] = a;
       } catch (e) {}
