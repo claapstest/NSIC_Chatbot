@@ -28,7 +28,7 @@ async function chatComplete(messages) {
     model: config.llm.model,
     messages,
     temperature: 0.4,
-    max_tokens: 700,
+    max_tokens: 1000,
   };
 
   if (/gpt-oss/.test(config.llm.model)) body.reasoning_effort = "low";
