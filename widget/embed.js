@@ -1007,33 +1007,96 @@
       micBtn.style.display = "none";
     } else if (micBtn && SpeechRecognition) {
       var activeRecognition = null;
-      micBtn.addEventListener("click", function () {
+      var silenceTimer = null;
+      var finalTranscript = "";
+      var manualStop = false;
+      var SILENCE_SEND_MS = 5500;
+
+      function clearSilenceTimer() {
+        if (silenceTimer) {
+          clearTimeout(silenceTimer);
+          silenceTimer = null;
+        }
+      }
+
+      function finishVoiceInput(shouldSend) {
+        clearSilenceTimer();
+        manualStop = true;
         if (activeRecognition) {
-          try { activeRecognition.stop(); } catch (e) {}
+          var r = activeRecognition;
+          activeRecognition = null;
+          try { r.stop(); } catch (e) {}
+        }
+        micBtn.classList.remove("vv-listening");
+        var textToSend = input.value.trim();
+        if (shouldSend && textToSend) {
+          sendMessage(textToSend);
+        }
+      }
+
+      function scheduleAutoSend() {
+        clearSilenceTimer();
+        silenceTimer = setTimeout(function () {
+          finishVoiceInput(true);
+        }, SILENCE_SEND_MS);
+      }
+
+      micBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (activeRecognition) {
+          finishVoiceInput(true);
           return;
         }
         stopSpeaking();
+        finalTranscript = "";
+        manualStop = false;
         var rec = new SpeechRecognition();
         activeRecognition = rec;
         rec.lang = VOICE_LOCALES[currentLang] || "en-IN";
-        rec.interimResults = false;
+        rec.continuous = true;
+        rec.interimResults = true;
         rec.maxAlternatives = 1;
         micBtn.classList.add("vv-listening");
+
         rec.onresult = function (event) {
-          var transcript = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : "";
-          if (transcript && transcript.trim()) {
-            sendMessage(transcript.trim());
+          var interim = "";
+          var finalized = "";
+          for (var i = 0; i < event.results.length; i++) {
+            var resItem = event.results[i];
+            var piece = resItem && resItem[0] ? resItem[0].transcript : "";
+            if (resItem.isFinal) {
+              finalized += (finalized ? " " : "") + piece.trim();
+            } else {
+              interim += (interim ? " " : "") + piece.trim();
+            }
+          }
+          finalTranscript = finalized;
+          var combined = (finalTranscript + (interim ? " " + interim : "")).trim();
+          if (combined) {
+            input.value = combined;
+            resizeInput();
+            scheduleAutoSend();
           }
         };
+
         rec.onerror = function () {
+          clearSilenceTimer();
           micBtn.classList.remove("vv-listening");
           activeRecognition = null;
         };
+
         rec.onend = function () {
           micBtn.classList.remove("vv-listening");
           activeRecognition = null;
+          if (!manualStop && input.value.trim() && !silenceTimer) {
+            scheduleAutoSend();
+          }
         };
-        try { rec.start(); } catch (e) {
+
+        try {
+          rec.start();
+        } catch (err) {
+          clearSilenceTimer();
           micBtn.classList.remove("vv-listening");
           activeRecognition = null;
         }
