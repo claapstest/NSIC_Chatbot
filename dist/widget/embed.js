@@ -1694,7 +1694,6 @@
           if (!botEl) appendMessage(getUi().errorGeneric, "bot");
           if (botEl && shown) {
             attachAudioButton(botEl, shown);
-            if (voiceEnabled) speakText(shown, currentLang);
           }
           var metaAt = raw.indexOf(SEP);
           var meta = null;
@@ -1714,7 +1713,6 @@
         } else {
           if (data.reply) {
             appendMessage(data.reply, "bot");
-            if (voiceEnabled) speakText(data.reply, currentLang);
           }
           renderAnswerExtras(data);
         }
