@@ -114,12 +114,49 @@ for (const faq of faqs) {
   });
 }
 
+// 5. Index structured overview summaries so count/list questions match accurately
+const schemeListText = schemes.map((s, i) => `${i + 1}. ${s.name} (${s.category})`).join("\n");
+chunks.push({
+  type: "scheme",
+  id: "overview-all-schemes",
+  name: "All NSIC Schemes Overview",
+  title: `NSIC Schemes (${schemes.length} Schemes)`,
+  url: "https://www.nsic.co.in/Schemes/SinglePointRegistration",
+  section: "Schemes",
+  text: `[NSIC Schemes Overview | Total: ${schemes.length} Schemes | URL: https://www.nsic.co.in/]\nNSIC offers ${schemes.length} MSME support schemes:\n${schemeListText}`,
+  searchText: `how many schemes total schemes list all schemes msme schemes ${schemeListText}`.toLowerCase(),
+});
+
+const centreListText = centres.map((c, i) => `${i + 1}. ${c.name} (${c.location})`).join("\n");
+chunks.push({
+  type: "centre",
+  id: "overview-all-centres",
+  name: "All NSIC NTSC Centres Overview",
+  title: `NSIC Technical Services Centres (${centres.length} Entries)`,
+  url: "https://www.nsic.co.in/NTSC/Index",
+  section: "NTSC",
+  text: `[NSIC Technical Services Centres Overview | URL: https://www.nsic.co.in/NTSC/Index]\nNSIC operates Technical Services Centres (NTSCs), Technology Incubation, EOP, and Material Testing Labs:\n${centreListText}`,
+  searchText: `how many ntsc training centres centers list all centres ${centreListText}`.toLowerCase(),
+});
+
 const STOPWORDS = new Set([
   "the", "a", "an", "is", "are", "for", "of", "to", "in", "on", "and", "or",
   "what", "which", "how", "do", "does", "i", "me", "my", "you", "your",
   "can", "please", "tell", "about", "want", "need", "with", "get", "give",
-  "nsic", "website", "information", "details"
+  "nsic", "website", "information", "details", "many", "there", "available",
+  "list", "all", "total", "some", "any", "show", "explain"
 ]);
+
+const TYPO_MAP = {
+  schema: "scheme",
+  schemas: "schemes",
+  scheem: "scheme",
+  scheems: "schemes",
+  traning: "training",
+  centers: "centres",
+  center: "centre",
+  registartion: "registration",
+};
 
 const SYNONYM_GROUPS = [
   ["sprs", "single", "point", "registration", "emd", "earnest", "procurement"],
@@ -138,6 +175,7 @@ function tokenize(text) {
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
+    .map((w) => TYPO_MAP[w] || w)
     .filter((w) => w.length > 1 && !STOPWORDS.has(w));
 }
 
@@ -203,8 +241,11 @@ function scoreChunks(query) {
     for (const token of baseTokens) {
       if (titleLower.includes(token)) score += 1.5;
     }
-    if (chunk.type === "scheme" && /\b(scheme|sprs|rma|raw material|bill discounting|credit|imss|awrt|nssh|saarthi|global mart|msmemart)\b/i.test(q)) {
-      score += 1.2;
+    if (chunk.type === "scheme" && /\b(schemes?|schemas?|sprs|rma|raw material|bill discounting|credit|imss|awrt|nssh|saarthi|global mart|msmemart)\b/i.test(q)) {
+      score += 1.5;
+    }
+    if (chunk.type === "pdf") {
+      score *= 0.85;
     }
     return { chunk, score };
   });

@@ -3,21 +3,20 @@ require("dotenv").config();
 const PROVIDER_BASE_URLS = {
   groq: "https://api.groq.com/openai/v1",
   openrouter: "https://openrouter.ai/api/v1",
+  together: "https://api.together.xyz/v1",
 };
 
-// Groq decommissioned the llama-3.1 models; openai/gpt-oss-20b is the current
-// fast, low-cost default on Groq and has the most generous free-tier quota.
-// The exact model ID string differs per provider, so this is a map, not one constant.
 const DEFAULT_MODELS = {
   groq: "openai/gpt-oss-20b",
   openrouter: "meta-llama/llama-3.1-8b-instruct",
+  together: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
 };
 
 const provider = (process.env.LLM_PROVIDER || "groq").toLowerCase();
 
 if (!PROVIDER_BASE_URLS[provider]) {
   throw new Error(
-    `Unknown LLM_PROVIDER "${provider}". Use "groq" or "openrouter".`
+    `Unknown LLM_PROVIDER "${provider}". Use "groq", "openrouter", or "together".`
   );
 }
 

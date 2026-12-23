@@ -1,6 +1,6 @@
 const express = require("express");
 const { chatComplete } = require("../llmClient");
-const { retrieveContext, scoreChunks, getCompanyInfoBlock } = require("../knowledgeBase");
+const { retrieveContext, scoreChunks, getCompanyInfoBlock, raw: kbRaw } = require("../knowledgeBase");
 const { classifyIntent } = require("../retrieval");
 const { buildSystemPrompt } = require("../systemPrompt");
 const { normalizeLanguage } = require("../languages");
@@ -253,6 +253,14 @@ const LOCALIZED_MESSAGES = {
 
 function buildLocalKbFallback(query, scope, language = "en") {
   const msg = LOCALIZED_MESSAGES[language] || LOCALIZED_MESSAGES.en;
+  if (/\b(how many|list|all|what are)\b[\s\S]*\b(schemes?|schemas?)\b/i.test(query)) {
+    const list = kbRaw.schemes.map((s) => `- **${s.name}** (${s.category})`).join("\n");
+    return `NSIC offers **${kbRaw.schemes.length} schemes** on its official website:\n\n${list}\n\n${msg.sourceLabel}: https://www.nsic.co.in/\n\n[[SUGGESTIONS]]${JSON.stringify(msg.suggestions)}[[/SUGGESTIONS]]`;
+  }
+  if (/\b(how many|list|all|what are)\b[\s\S]*\b(ntsc|centres?|centers?|training)\b/i.test(query)) {
+    const list = kbRaw.centres.slice(0, 11).map((c) => `- **${c.name}** (${c.location})`).join("\n");
+    return `NSIC operates **Technical Services Centres (NTSCs)**, Technology Incubation, EOP, and Material Testing Labs:\n\n${list}\n\n${msg.sourceLabel}: https://www.nsic.co.in/NTSC/Index\n\n[[SUGGESTIONS]]${JSON.stringify(msg.suggestions)}[[/SUGGESTIONS]]`;
+  }
   if (scope === "company") {
     return `${getCompanyInfoBlock()}\n\n[[SUGGESTIONS]]${JSON.stringify(msg.suggestions)}[[/SUGGESTIONS]]`;
   }
@@ -262,10 +270,11 @@ function buildLocalKbFallback(query, scope, language = "en") {
   }
   const top = scored[0].chunk;
   const lines = top.text
+    .replace(/\uFFFD/g, "")
     .split("\n")
     .slice(1)
     .map((l) => l.trim())
-    .filter((l) => l && !/^(show your interest|customer login|fresh online|renewal online|previous|next)/i.test(l))
+    .filter((l) => l.length > 15 && !/^(show your interest|customer login|fresh online|renewal online|previous|next)/i.test(l))
     .slice(0, 5);
   const bullets = lines.map((l) => `- ${l.slice(0, 260)}`).join("\n");
   return `${msg.kbHeader(top.title || top.name)}\n\n${bullets}\n\n${msg.sourceLabel}: ${top.url}\n\n[[SUGGESTIONS]]${JSON.stringify(msg.suggestions)}[[/SUGGESTIONS]]`;
@@ -343,7 +352,7 @@ router.post("/", async (req, res) => {
             }
           } catch (e) {
             console.error("[chat] LLM failed, using local KB fallback:", e.message);
-            rawReply = buildLocalKbFallback(retrievalQuery, scope, language);
+            rawReply = buildLocalKbFallback(effectiveQuery, scope, language);
           }
         }
       }

@@ -32,7 +32,7 @@ function classifyIntent(text) {
   if (/\b(office|branch|contact|head office|address|phone|who is who|board|cmd|grievance|rti|about nsic)\b/.test(t)) {
     return { intent: "corporate", confidence: 0.8 };
   }
-  if (/\b(scheme|schemes|service|services|msme|mse|nsic)\b/.test(t)) {
+  if (/\b(schemes?|schemas?|service|services|msme|mse|nsic)\b/.test(t)) {
     return { intent: "schemes", confidence: 0.75 };
   }
   return { intent: "general", confidence: 0.4 };
