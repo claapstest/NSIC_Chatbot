@@ -74,7 +74,7 @@ for (const centre of centres) {
   });
 }
 
-// 3. Index remaining NSIC website pages (Corporate, Info, Tenders, Media, Careers, Home)
+// 3. Index remaining NSIC website pages, sister portals, and PDFs
 const indexedUrls = new Set([
   ...schemes.map((s) => s.url),
   ...centres.map((c) => c.url),
@@ -85,9 +85,9 @@ for (const page of pages) {
   const cleanTitle = String(page.title || "").split("|")[0].split(" - NSIC")[0].trim();
   const parts = splitIntoChunks(page.text, 1400, 180);
   parts.forEach((part, idx) => {
-    const text = `[NSIC Page: ${cleanTitle} | Section: ${page.section} | URL: ${page.url}]\n${part}`;
+    const text = `[NSIC ${page.section}: ${cleanTitle} | URL: ${page.url}]\n${part}`;
     chunks.push({
-      type: "page",
+      type: page.section === "PDF" ? "pdf" : "page",
       id: `${page.section.toLowerCase()}-${chunks.length}-${idx}`,
       name: cleanTitle,
       title: cleanTitle,
@@ -121,6 +121,18 @@ const STOPWORDS = new Set([
   "nsic", "website", "information", "details"
 ]);
 
+const SYNONYM_GROUPS = [
+  ["sprs", "single", "point", "registration", "emd", "earnest", "procurement"],
+  ["rma", "raw", "material", "assistance", "bank", "guarantee"],
+  ["imss", "input", "material", "support"],
+  ["awrt", "wholesalers", "retail", "traders"],
+  ["nssh", "scheduled", "caste", "tribe", "hub"],
+  ["ntsc", "training", "skill", "incubation", "testing", "lab", "nabl"],
+  ["msmemart", "global", "mart", "infomadiary", "marketing"],
+  ["loan", "credit", "finance", "discounting", "bill"],
+  ["office", "branch", "contact", "address", "phone", "okhla"],
+];
+
 function tokenize(text) {
   return String(text || "")
     .toLowerCase()
@@ -129,45 +141,92 @@ function tokenize(text) {
     .filter((w) => w.length > 1 && !STOPWORDS.has(w));
 }
 
-// Inverse document frequency over the chunk corpus.
-const idf = (() => {
-  const df = new Map();
-  for (const chunk of chunks) {
-    for (const token of new Set(tokenize(chunk.searchText))) {
-      df.set(token, (df.get(token) || 0) + 1);
+function expandTokens(tokens) {
+  const expanded = new Set(tokens);
+  for (const group of SYNONYM_GROUPS) {
+    if (tokens.some((t) => group.includes(t))) {
+      for (const term of group) expanded.add(term);
     }
   }
-  const total = chunks.length || 1;
-  return new Map([...df].map(([token, count]) => [token, Math.log(1 + total / count)]));
-})();
+  return [...expanded];
+}
+
+// Precompute term frequencies per chunk and IDF over the corpus for BM25 scoring.
+const chunkTermFreqs = [];
+let totalTokens = 0;
+const df = new Map();
+
+for (const chunk of chunks) {
+  const tokens = tokenize(chunk.searchText);
+  totalTokens += tokens.length;
+  const tf = new Map();
+  for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
+  for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1);
+  chunkTermFreqs.push({ tf, len: tokens.length });
+}
+
+const avgLen = chunks.length ? totalTokens / chunks.length : 1;
+const totalDocs = chunks.length || 1;
+const idf = new Map(
+  [...df].map(([token, count]) => [
+    token,
+    Math.log(1 + (totalDocs - count + 0.5) / (count + 0.5)),
+  ])
+);
 
 function scoreChunks(query) {
-  const queryTokens = [...new Set(tokenize(query))];
-  if (queryTokens.length === 0) return [];
+  const baseTokens = [...new Set(tokenize(query))];
+  if (baseTokens.length === 0) return [];
 
+  const expandedTokens = expandTokens(baseTokens);
   const q = String(query || "").toLowerCase();
-  const scored = chunks.map((chunk) => {
+  const k1 = 1.2;
+  const b = 0.65;
+
+  const scored = chunks.map((chunk, idx) => {
+    const { tf, len } = chunkTermFreqs[idx];
     let score = 0;
-    for (const token of queryTokens) {
-      if (chunk.searchText.includes(token)) {
-        score += idf.get(token) || 1;
-      }
+
+    for (const token of expandedTokens) {
+      const freq = tf.get(token) || 0;
+      if (!freq) continue;
+      const weight = baseTokens.includes(token) ? 1.0 : 0.35;
+      const tokenIdf = idf.get(token) || 1;
+      const tfNorm = (freq * (k1 + 1)) / (freq + k1 * (1 - b + (b * len) / avgLen));
+      score += weight * tokenIdf * tfNorm;
     }
+
     if (chunk.name && q.includes(chunk.name.toLowerCase())) {
       score += 6;
     }
+    const titleLower = String(chunk.title || "").toLowerCase();
+    for (const token of baseTokens) {
+      if (titleLower.includes(token)) score += 1.5;
+    }
     if (chunk.type === "scheme" && /\b(scheme|sprs|rma|raw material|bill discounting|credit|imss|awrt|nssh|saarthi|global mart|msmemart)\b/i.test(q)) {
-      score += 1.5;
+      score += 1.2;
     }
     return { chunk, score };
   });
 
-  scored.sort((a, b) => b.score - a.score);
+  scored.sort((a, bScore) => bScore.score - a.score);
   return scored.filter((s) => s.score > 0);
 }
 
-function retrieveContext(query, maxChunks = 7) {
-  const selected = scoreChunks(query).slice(0, maxChunks);
+function retrieveContext(query, maxChunks = 9) {
+  const ranked = scoreChunks(query);
+  const selected = [];
+  const perUrlCount = new Map();
+
+  for (const item of ranked) {
+    const url = item.chunk.url || item.chunk.id;
+    const count = perUrlCount.get(url) || 0;
+    if (count >= 2) continue;
+    perUrlCount.set(url, count + 1);
+    selected.push(item);
+    if (selected.length >= maxChunks) break;
+  }
+
   return selected.map((s) => s.chunk.text).join("\n\n");
 }
 

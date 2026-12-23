@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import re
@@ -9,11 +10,30 @@ import urllib.request
 from collections import deque
 from html.parser import HTMLParser
 
+try:
+    from pypdf import PdfReader
+except ImportError:
+    PdfReader = None
+
 BASE_URL = "https://www.nsic.co.in"
 SEED_URLS = [
     "https://www.nsic.co.in/",
     "https://www.nsic.co.in/Info/Sitemap",
+    "https://www.nsicspronline.com/",
+    "https://www.msmemart.com/",
+    "https://www.scsthub.in/",
 ]
+
+ALLOWED_HOSTS = {
+    "www.nsic.co.in",
+    "nsic.co.in",
+    "www.nsicspronline.com",
+    "nsicspronline.com",
+    "www.msmemart.com",
+    "msmemart.com",
+    "www.scsthub.in",
+    "scsthub.in",
+}
 
 SKIP_EXTENSIONS = (
     ".pdf", ".jpg", ".jpeg", ".png", ".gif", ".svg", ".ico", ".webp",
@@ -47,7 +67,7 @@ def normalize_url(url: str) -> str:
 
 def should_crawl(url: str) -> bool:
     parsed = urllib.parse.urlparse(url)
-    if parsed.netloc.lower() not in ("www.nsic.co.in", "nsic.co.in"):
+    if parsed.netloc.lower() not in ALLOWED_HOSTS:
         return False
     lower_path = parsed.path.lower()
     if any(lower_path.endswith(ext) for ext in SKIP_EXTENSIONS):
@@ -177,25 +197,57 @@ def fetch_page(url: str) -> str:
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) NSIC-Chatbot-Indexer/1.0"
         },
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=15) as resp:
         ctype = resp.headers.get("Content-Type", "")
         if "text/html" not in ctype.lower() and "application/xhtml" not in ctype.lower():
             return ""
         return resp.read().decode("utf-8", errors="ignore")
 
 
+def fetch_pdf_text(url: str, max_bytes: int = 6_000_000, max_pages: int = 20) -> str:
+    if PdfReader is None:
+        return ""
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) NSIC-Chatbot-Indexer/1.0"
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        clen = resp.headers.get("Content-Length")
+        if clen and int(clen) > max_bytes:
+            return ""
+        data = resp.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            return ""
+    reader = PdfReader(io.BytesIO(data))
+    parts = []
+    for page in reader.pages[:max_pages]:
+        txt = (page.extract_text() or "").strip()
+        if txt:
+            parts.append(re.sub(r"\s+", " ", txt))
+    return "\n".join(parts).strip()
+
+
 def get_section(url: str) -> str:
-    path = urllib.parse.urlparse(url).path.strip("/")
+    parsed = urllib.parse.urlparse(url)
+    host = parsed.netloc.lower()
+    if "nsic.co.in" not in host:
+        return "Portals"
+    path = parsed.path.strip("/")
     if not path:
         return "Home"
     return path.split("/")[0]
 
 
 def main():
-    max_pages = int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    max_pages = int(sys.argv[1]) if len(sys.argv) > 1 else 160
+    max_pdfs = int(sys.argv[2]) if len(sys.argv) > 2 else 45
     visited = set()
     queue = deque(normalize_url(u) for u in SEED_URLS)
     pages = []
+    pdf_candidates = []
+    seen_pdfs = set()
 
     while queue and len(visited) < max_pages:
         url = queue.popleft()
@@ -205,30 +257,32 @@ def main():
 
         try:
             html = fetch_page(url)
-        except (urllib.error.URLError, TimeoutError, Exception) as exc:
+        except Exception as exc:
             print(f"[SKIP] {url}: {exc}", file=sys.stderr)
             continue
 
         if not html:
             continue
 
-        # Discover links from full page (nav + main + footer)
         all_links_parser = ContentParser(url)
         all_links_parser.feed(html)
         full_title = re.sub(r"\s+", " ", "".join(all_links_parser.title_parts)).strip()
 
+        is_main_site = "nsic.co.in" in urllib.parse.urlparse(url).netloc.lower()
         for link in all_links_parser.links:
             norm = normalize_url(link["url"])
-            if norm not in visited and should_crawl(norm):
+            if norm.lower().endswith(".pdf") and "nsic.co.in" in norm.lower():
+                if norm not in seen_pdfs and not any(k in norm.lower() for k in ("annualreport", "annual_report")):
+                    seen_pdfs.add(norm)
+                    pdf_candidates.append((norm, link["text"] or norm.split("/")[-1]))
+            elif is_main_site and norm not in visited and should_crawl(norm):
                 queue.append(norm)
 
-        # Extract content from <main>
         main_html = extract_main_html(html)
         main_parser = ContentParser(url)
         main_parser.feed(main_html)
         main_parser._flush_block()
 
-        # Deduplicate consecutive identical blocks
         deduped_blocks = []
         for b in main_parser.blocks:
             if not deduped_blocks or deduped_blocks[-1] != b:
@@ -238,7 +292,6 @@ def main():
         if len(text) < 40:
             continue
 
-        # Keep useful document/portal links inside main
         useful_links = []
         seen_links = set()
         for link in main_parser.links:
@@ -256,7 +309,29 @@ def main():
             "links": useful_links[:30],
         })
         print(f"[{len(pages)}] {url} ({len(text)} chars, {len(main_parser.tables)} tables)")
-        time.sleep(0.15)
+        time.sleep(0.1)
+
+    if PdfReader is not None and pdf_candidates:
+        print(f"\nExtracting up to {max_pdfs} PDFs (found {len(pdf_candidates)} candidates)...")
+        pdf_count = 0
+        for pdf_url, pdf_label in pdf_candidates[:max_pdfs]:
+            try:
+                pdf_text = fetch_pdf_text(pdf_url)
+                if len(pdf_text) < 80:
+                    continue
+                pdf_count += 1
+                pages.append({
+                    "url": pdf_url,
+                    "title": f"{pdf_label} (PDF)",
+                    "section": "PDF",
+                    "text": pdf_text[:25000],
+                    "tables": [],
+                    "links": [],
+                })
+                print(f"[PDF {pdf_count}] {pdf_url} ({len(pdf_text)} chars)")
+                time.sleep(0.1)
+            except Exception as exc:
+                print(f"[PDF SKIP] {pdf_url}: {exc}", file=sys.stderr)
 
     out_path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -266,7 +341,7 @@ def main():
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(pages, f, ensure_ascii=False, indent=2)
-    print(f"\nSaved {len(pages)} pages to {out_path}")
+    print(f"\nSaved {len(pages)} pages/PDFs to {out_path}")
 
 
 if __name__ == "__main__":
