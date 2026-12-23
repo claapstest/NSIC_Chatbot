@@ -171,7 +171,10 @@
       micTitle: "Speak your question",
       listenLabel: "Listen",
       stopLabel: "Stop",
-      homeLabel: "Home"
+      homeLabel: "Home",
+      editLabel: "Edit",
+      saveSendLabel: "Save & Send",
+      cancelLabel: "Cancel"
     },
     hi: {
       title: "NSIC सहायक",
@@ -208,7 +211,10 @@
       micTitle: "बोलकर पूछें",
       listenLabel: "सुनें",
       stopLabel: "रोकें",
-      homeLabel: "होम"
+      homeLabel: "होम",
+      editLabel: "संपादित करें",
+      saveSendLabel: "सहेजें और भेजें",
+      cancelLabel: "रद्द करें"
     },
     te: {
       title: "NSIC అసిస్టెంట్",
@@ -245,7 +251,10 @@
       micTitle: "మాట్లాడి అడగండి",
       listenLabel: "వినండి",
       stopLabel: "ఆపండి",
-      homeLabel: "హోమ్"
+      homeLabel: "హోమ్",
+      editLabel: "సవరించండి",
+      saveSendLabel: "సేవ్ చేసి పంపండి",
+      cancelLabel: "రద్దు చేయండి"
     }
   };
 
@@ -678,6 +687,15 @@
       ".vv-voice-btn.vv-muted{opacity:0.65}" +
       ".vv-msg-audio{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 9px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#0b532d;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .2s}" +
       ".vv-msg-audio:hover{border-color:#e87a14;color:#e87a14;background:#fff4e6}" +
+      ".vv-msg-edit-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.12);color:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}" +
+      ".vv-msg-edit-btn:hover{background:rgba(255,255,255,0.24)}" +
+      ".vv-edit-box{display:flex;flex-direction:column;gap:8px;min-width:220px}" +
+      ".vv-edit-input{width:100%;min-height:54px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);background:#fff;color:#1e293b;font-family:inherit;font-size:13.5px;line-height:1.4;resize:vertical;outline:none}" +
+      ".vv-edit-actions{display:flex;justify-content:flex-end;gap:6px}" +
+      ".vv-edit-cancel,.vv-edit-save{border:none;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}" +
+      ".vv-edit-cancel{background:rgba(255,255,255,0.2);color:#fff}" +
+      ".vv-edit-save{background:#e87a14;color:#fff}" +
+      ".vv-edit-save:hover{background:#cf680b}" +
       "#vv-chat-send{background:#e87a14;color:#fff;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}" +
       "#vv-chat-send:hover{background:#cf680b}" +
       "#vv-chat-send:disabled{opacity:.4;cursor:not-allowed}" +
@@ -1158,12 +1176,81 @@
       el.appendChild(btn);
     }
 
+    function attachUserEditButton(el, rawText) {
+      if (!el) return;
+      var existing = el.querySelector(".vv-msg-edit-btn");
+      if (existing) existing.remove();
+      var wrap = document.createElement("div");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vv-msg-edit-btn";
+      btn.textContent = "\u270E " + getUi().editLabel;
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (sending) return;
+        var ui = getUi();
+        el.innerHTML = "";
+        var box = document.createElement("div");
+        box.className = "vv-edit-box";
+        var ta = document.createElement("textarea");
+        ta.className = "vv-edit-input";
+        ta.value = rawText;
+        var actions = document.createElement("div");
+        actions.className = "vv-edit-actions";
+        var cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "vv-edit-cancel";
+        cancelBtn.textContent = ui.cancelLabel;
+        var saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "vv-edit-save";
+        saveBtn.textContent = ui.saveSendLabel;
+
+        cancelBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          el.innerHTML = renderMessageHtml(rawText);
+          attachUserEditButton(el, rawText);
+        });
+
+        function commitEdit() {
+          var updated = ta.value.trim();
+          if (!updated) return;
+          while (el.nextSibling) {
+            el.nextSibling.remove();
+          }
+          el.remove();
+          sendMessage(updated);
+        }
+
+        saveBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          commitEdit();
+        });
+        ta.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" && !ev.shiftKey) {
+            ev.preventDefault();
+            commitEdit();
+          }
+        });
+
+        actions.appendChild(cancelBtn);
+        actions.appendChild(saveBtn);
+        box.appendChild(ta);
+        box.appendChild(actions);
+        el.appendChild(box);
+        ta.focus();
+      });
+      wrap.appendChild(btn);
+      el.appendChild(wrap);
+    }
+
     function appendMessage(text, sender) {
       var el = document.createElement("div");
       el.className = "vv-msg " + (sender === "user" ? "vv-msg-user" : "vv-msg-bot");
       el.innerHTML = renderMessageHtml(text);
       if (el.querySelector(".vv-table-wrap")) el.classList.add("vv-msg-wide");
       if (sender === "bot") attachAudioButton(el, text);
+      if (sender === "user") attachUserEditButton(el, text);
       messagesEl.appendChild(el);
       return el;
     }
