@@ -1064,7 +1064,7 @@
       var sessionFinal = "";
       var manualStop = false;
       var wantListening = false;
-      var SILENCE_SEND_MS = 5500;
+      var SILENCE_SEND_MS = 1800;
 
       function clearSilenceTimer() {
         if (silenceTimer) {
@@ -1154,17 +1154,18 @@
             sessionFinal = "";
           }
           activeRecognition = null;
-          if (wantListening && !manualStop) {
+          if (wantListening && !manualStop && !input.value.trim()) {
             try {
               startRecognitionSession();
               return;
             } catch (err) {}
           }
+          if (!manualStop && input.value.trim()) {
+            finishVoiceInput(true);
+            return;
+          }
           micBtn.classList.remove("vv-listening");
           if (input) input.placeholder = getUi().placeholder;
-          if (!manualStop && input.value.trim() && !silenceTimer) {
-            scheduleAutoSend();
-          }
         };
 
         rec.start();
