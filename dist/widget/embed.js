@@ -797,7 +797,6 @@
       '<button id="vv-chat-mic" type="button" aria-label="Voice input" title="Speak your question">' + micIcon + '</button>' +
       '<button id="vv-chat-send" aria-label="Send">' + sendIcon + '</button>' +
       '</div>' +
-      '<div class="vv-disclaimer">NSIC Assistant is experimental & accuracy might vary</div>' +
       '</div></section>';
 
     document.body.appendChild(root);
@@ -870,15 +869,15 @@
 
     var currentAudio = null;
     var currentAudioUrl = null;
+    var activeAudioBtn = null;
     var speakSeq = 0;
-    var greetingPlayers = {};
-    ["en", "hi", "te"].forEach(function (code) {
-      try {
-        var a = new Audio(API_BASE + "/widget/greetings/" + code + ".mp3?v=20261222-prabhat");
-        a.preload = "auto";
-        greetingPlayers[code] = a;
-      } catch (e) {}
-    });
+
+    function resetActiveAudioBtn() {
+      if (activeAudioBtn) {
+        activeAudioBtn.textContent = "\uD83D\uDD0A " + getUi().listenLabel;
+        activeAudioBtn = null;
+      }
+    }
 
     function isAudioPlaying() {
       return Boolean(currentAudio && !currentAudio.paused);
@@ -886,6 +885,7 @@
 
     function stopSpeaking() {
       speakSeq++;
+      resetActiveAudioBtn();
       try {
         if (currentAudio) {
           currentAudio.pause();
@@ -956,12 +956,16 @@
       }
     }
 
-    async function speakText(raw, langOverride) {
+    async function speakText(raw, langOverride, btnEl) {
       var text = cleanSpeechText(raw);
       if (!text) return;
       stopSpeaking();
       var mySeq = speakSeq;
       var langCode = langOverride || currentLang;
+      if (btnEl) {
+        activeAudioBtn = btnEl;
+        btnEl.textContent = "\u23F9 " + getUi().stopLabel;
+      }
 
       try {
         var res = await fetch(API_BASE + "/api/tts", {
@@ -984,32 +988,18 @@
                 URL.revokeObjectURL(url);
                 currentAudioUrl = null;
               }
+              resetActiveAudioBtn();
             }
           };
           await audio.play();
+          return;
         }
       } catch (e) {}
+      if (mySeq === speakSeq) resetActiveAudioBtn();
     }
 
     function speakGreeting() {
-      if (!voiceEnabled) return;
-      stopSpeaking();
-      var player = greetingPlayers[currentLang] || greetingPlayers.en;
-      if (player) {
-        try {
-          player.currentTime = 0;
-          currentAudio = player;
-          player.onended = function () {
-            if (currentAudio === player) currentAudio = null;
-          };
-          var p = player.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(function () { speakText(getUi().voiceGreeting, currentLang); });
-          }
-          return;
-        } catch (e) {}
-      }
-      speakText(getUi().voiceGreeting, currentLang);
+      // Automatic talking disabled per user preference; audio plays on-demand via Listen button.
     }
 
     function updateVoiceButton() {
@@ -1024,17 +1014,7 @@
     }
 
     if (voiceBtn) {
-      voiceBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        voiceEnabled = !voiceEnabled;
-        try { window.localStorage.setItem(VOICE_KEY, voiceEnabled ? "on" : "off"); } catch (err) {}
-        updateVoiceButton();
-        if (!voiceEnabled) {
-          stopSpeaking();
-        } else {
-          speakGreeting();
-        }
-      });
+      voiceBtn.style.display = "none";
     }
 
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1218,11 +1198,12 @@
       btn.type = "button";
       btn.className = "vv-msg-audio";
       btn.textContent = "\uD83D\uDD0A " + getUi().listenLabel;
-      btn.addEventListener("click", function () {
-        if (isAudioPlaying()) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (activeAudioBtn === btn && isAudioPlaying()) {
           stopSpeaking();
         } else {
-          speakText(rawText, currentLang);
+          speakText(rawText, currentLang, btn);
         }
       });
       el.appendChild(btn);
@@ -1718,11 +1699,18 @@
             if (!botEl) {
               hideTyping();
               botEl = appendMessage(shown, "bot");
+              showMessageAtTop(botEl);
             } else {
               botEl.innerHTML = renderMessageHtml(shown);
               if (botEl.querySelector(".vv-table-wrap")) botEl.classList.add("vv-msg-wide");
+              // Stop auto-scrolling once the top of the answer reaches the top of the viewport,
+              // so long answers never scroll past their beginning or jump down to Related Links.
+              var boxTop = messagesEl.getBoundingClientRect().top;
+              var botTop = botEl.getBoundingClientRect().top;
+              if (botTop > boxTop + 14) {
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+              }
             }
-            messagesEl.scrollTop = messagesEl.scrollHeight;
           }
 
           while (true) {
@@ -1758,7 +1746,6 @@
             try { meta = JSON.parse(raw.slice(metaAt + 1)); } catch (err) { meta = null; }
           }
           if (meta) renderAnswerExtras(meta);
-          scrollToBottom(true);
           return;
         }
 
@@ -1769,11 +1756,11 @@
           appendMessage(data.error || getUi().errorGeneric, "bot");
         } else {
           if (data.reply) {
-            appendMessage(data.reply, "bot");
+            var replyEl = appendMessage(data.reply, "bot");
+            showMessageAtTop(replyEl);
           }
           renderAnswerExtras(data);
         }
-        scrollToBottom(true);
       } catch (e) {
         hideTyping();
         appendMessage(getUi().errorConnection, "bot");
