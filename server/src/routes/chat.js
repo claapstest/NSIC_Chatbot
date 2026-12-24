@@ -335,7 +335,8 @@ router.post("/", async (req, res) => {
         rawReply =
           `${locMsg.callback} [[LEAD_FORM]]${JSON.stringify({ title: locMsg.callbackTitle })}[[/LEAD_FORM]] [[SUGGESTIONS]]${JSON.stringify(locMsg.suggestions)}[[/SUGGESTIONS]]`;
       } else {
-        const scope = decideQuestionScope(effectiveQuery, gateIntent.intent, kbContext, previousHistory);
+        const topKbScore = scoreChunks(effectiveQuery)[0]?.score || 0;
+        const scope = decideQuestionScope(effectiveQuery, gateIntent.intent, kbContext, previousHistory, topKbScore);
         if (scope === "out-of-scope") {
           isOutOfScope = true;
           rawReply =

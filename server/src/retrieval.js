@@ -23,7 +23,7 @@ function classifyIntent(text) {
   if (/\b(global mart|msmemart|e marketing|digital service|aggregation|exhibition|space|saarthi|marketing facilitation|marketing intelligence|international cooperation)\b/.test(t)) {
     return { intent: "marketing", confidence: 0.85 };
   }
-  if (/\b(nssh|sc st|scst|scheduled caste|scheduled tribe)\b/.test(t)) {
+  if (/\b(nssh|sc\s*(?:and|&|\/|-)?\s*st|scst|national\s+sc|scheduled\s+caste|scheduled\s+tribe)\b/.test(t)) {
     return { intent: "nssh", confidence: 0.85 };
   }
   if (/\b(tender|procurement|career|vacancy|vacancies)\b/.test(t)) {
