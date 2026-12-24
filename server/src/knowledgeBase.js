@@ -156,6 +156,12 @@ const TYPO_MAP = {
   centers: "centres",
   center: "centre",
   registartion: "registration",
+  okla: "okhla",
+  sarthi: "saarthi",
+  sarathi: "saarthi",
+  msmi: "msme",
+  nsik: "nsic",
+  ntse: "ntsc",
 };
 
 const SYNONYM_GROUPS = [
@@ -212,9 +218,49 @@ const idf = new Map(
   ])
 );
 
+const vocabList = [...df.keys()];
+
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => i);
+  for (let j = 1; j <= b.length; j++) {
+    let prev = dp[0];
+    dp[0] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const tmp = dp[i];
+      dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+      prev = tmp;
+    }
+  }
+  return dp[a.length];
+}
+
+function resolveFuzzyTokens(tokens) {
+  const resolved = [];
+  for (const t of tokens) {
+    resolved.push(t);
+    if (!df.has(t) && t.length >= 4) {
+      let best = null;
+      let bestDf = 0;
+      for (const v of vocabList) {
+        if (Math.abs(v.length - t.length) <= 1 && v[0] === t[0] && editDistance(t, v) === 1) {
+          const count = df.get(v) || 0;
+          if (count > bestDf) {
+            bestDf = count;
+            best = v;
+          }
+        }
+      }
+      if (best) resolved.push(best);
+    }
+  }
+  return [...new Set(resolved)];
+}
+
 function scoreChunks(query) {
-  const baseTokens = [...new Set(tokenize(query))];
-  if (baseTokens.length === 0) return [];
+  const rawTokens = [...new Set(tokenize(query))];
+  if (rawTokens.length === 0) return [];
+  const baseTokens = resolveFuzzyTokens(rawTokens);
 
   const expandedTokens = expandTokens(baseTokens);
   const q = String(query || "").toLowerCase();
