@@ -7,7 +7,7 @@ const router = express.Router();
 const NEURAL_VOICES = {
   en: "en-IN-PrabhatNeural",
   hi: "hi-IN-MadhurNeural",
-  te: "te-IN-ShrutiNeural",
+  te: "te-IN-MohanNeural",
 };
 
 const MAX_CACHE_ENTRIES = 80;
