@@ -871,6 +871,14 @@
     var currentAudioUrl = null;
     var activeAudioBtn = null;
     var speakSeq = 0;
+    var greetingPlayers = {};
+    ["en", "hi", "te"].forEach(function (code) {
+      try {
+        var a = new Audio(API_BASE + "/widget/greetings/" + code + ".mp3?v=20261222-prabhat");
+        a.preload = "auto";
+        greetingPlayers[code] = a;
+      } catch (e) {}
+    });
 
     function resetActiveAudioBtn() {
       if (activeAudioBtn) {
@@ -956,7 +964,7 @@
       }
     }
 
-    async function speakText(raw, langOverride, btnEl) {
+    function speakText(raw, langOverride, btnEl) {
       var text = cleanSpeechText(raw);
       if (!text) return;
       stopSpeaking();
@@ -968,38 +976,56 @@
       }
 
       try {
-        var res = await fetch(API_BASE + "/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: text.slice(0, 1200), language: langCode })
-        });
-        if (mySeq !== speakSeq) return;
-        if (res.ok) {
-          var blob = await res.blob();
-          if (mySeq !== speakSeq) return;
-          var url = URL.createObjectURL(blob);
-          currentAudioUrl = url;
-          var audio = new Audio(url);
-          currentAudio = audio;
-          audio.onended = function () {
-            if (currentAudio === audio) {
-              currentAudio = null;
-              if (currentAudioUrl === url) {
-                URL.revokeObjectURL(url);
-                currentAudioUrl = null;
-              }
-              resetActiveAudioBtn();
-            }
-          };
-          await audio.play();
-          return;
+        var ttsUrl =
+          API_BASE +
+          "/api/tts?lang=" +
+          encodeURIComponent(langCode) +
+          "&text=" +
+          encodeURIComponent(text.slice(0, 950));
+        var audio = new Audio(ttsUrl);
+        currentAudio = audio;
+        audio.onended = function () {
+          if (currentAudio === audio) {
+            currentAudio = null;
+            resetActiveAudioBtn();
+          }
+        };
+        audio.onerror = function () {
+          if (mySeq === speakSeq && currentAudio === audio) {
+            currentAudio = null;
+            resetActiveAudioBtn();
+          }
+        };
+        var p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {
+            if (mySeq === speakSeq) resetActiveAudioBtn();
+          });
         }
-      } catch (e) {}
-      if (mySeq === speakSeq) resetActiveAudioBtn();
+      } catch (e) {
+        if (mySeq === speakSeq) resetActiveAudioBtn();
+      }
     }
 
     function speakGreeting() {
-      // Automatic talking disabled per user preference; audio plays on-demand via Listen button.
+      if (!voiceEnabled) return;
+      stopSpeaking();
+      var player = greetingPlayers[currentLang] || greetingPlayers.en;
+      if (player) {
+        try {
+          player.currentTime = 0;
+          currentAudio = player;
+          player.onended = function () {
+            if (currentAudio === player) currentAudio = null;
+          };
+          var p = player.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () { speakText(getUi().voiceGreeting, currentLang); });
+          }
+          return;
+        } catch (e) {}
+      }
+      speakText(getUi().voiceGreeting, currentLang);
     }
 
     function updateVoiceButton() {
@@ -1014,7 +1040,17 @@
     }
 
     if (voiceBtn) {
-      voiceBtn.style.display = "none";
+      voiceBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        voiceEnabled = !voiceEnabled;
+        try { window.localStorage.setItem(VOICE_KEY, voiceEnabled ? "on" : "off"); } catch (err) {}
+        updateVoiceButton();
+        if (!voiceEnabled) {
+          stopSpeaking();
+        } else {
+          speakGreeting();
+        }
+      });
     }
 
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
