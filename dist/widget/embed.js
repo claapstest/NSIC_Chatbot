@@ -145,6 +145,7 @@
       callbackBtn: "Request NSIC Callback",
       callbackQuery: "I want to request a callback from an NSIC representative",
       placeholder: "Ask your query about NSIC schemes or services...",
+      listeningPlaceholder: "Listening... speak clearly",
       thinking: "NSIC AI is thinking",
       disclaimer: "NSIC Assistant is experimental & accuracy might vary",
       relatedTitle: "Related Links",
@@ -185,6 +186,7 @@
       callbackBtn: "NSIC कॉलबैक का अनुरोध करें",
       callbackQuery: "मैं NSIC प्रतिनिधि से कॉलबैक का अनुरोध करना चाहता हूँ",
       placeholder: "NSIC योजनाओं या सेवाओं के बारे में पूछें...",
+      listeningPlaceholder: "सुन रहा हूँ... कृपया बोलें",
       thinking: "NSIC AI सोच रहा है",
       disclaimer: "NSIC सहायक प्रयोगात्मक है और सटीकता भिन्न हो सकती है",
       relatedTitle: "संबंधित लिंक",
@@ -225,6 +227,7 @@
       callbackBtn: "NSIC కాల్‌బ్యాಕ್ అభ్యర్థించండి",
       callbackQuery: "నేను NSIC ప్రతినిధి నుండి కాల్‌బ్యాಕ್ అభ్యర్థించాలనుకుంటున్నాను",
       placeholder: "NSIC పథకాలు లేదా సేవల గురించి అడగండి...",
+      listeningPlaceholder: "వింటున్నాను... దయచేసి మాట్లాడండి",
       thinking: "NSIC AI ఆలోచిస్తోంది",
       disclaimer: "NSIC అసిస్టెంట్ ప్రయోగాత్మకమైనది & ఖచ్చితత్వం మారవచ్చు",
       relatedTitle: "సంబంధిత లింకులు",
@@ -603,7 +606,8 @@
       ".vv-prompt-item:hover .vv-prompt-arrow{background:#e87a14;color:#fff}" +
 
       /* Normal Messages */
-      ".vv-msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.55;word-wrap:break-word}" +
+      ".vv-msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.55;word-wrap:break-word;animation:vvMsgIn .18s ease-out}" +
+      "@keyframes vvMsgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}" +
       ".vv-msg-bot{background:#fff;color:#1e293b;border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,0.03);border:1px solid #f1f5f9}" +
       ".vv-msg-user{background:#0b532d;color:#fff;margin-left:auto;border-bottom-right-radius:4px}" +
       ".vv-msg-typing{background:#ecf7f0;color:#0b532d;font-style:italic;display:flex;align-items:center;gap:6px}" +
@@ -1034,13 +1038,16 @@
     }
 
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var stopMicIfActive = function () {};
     if (micBtn && !SpeechRecognition) {
       micBtn.style.display = "none";
     } else if (micBtn && SpeechRecognition) {
       var activeRecognition = null;
       var silenceTimer = null;
-      var finalTranscript = "";
+      var committedTranscript = "";
+      var sessionFinal = "";
       var manualStop = false;
+      var wantListening = false;
       var SILENCE_SEND_MS = 5500;
 
       function clearSilenceTimer() {
@@ -1053,17 +1060,25 @@
       function finishVoiceInput(shouldSend) {
         clearSilenceTimer();
         manualStop = true;
+        wantListening = false;
         if (activeRecognition) {
           var r = activeRecognition;
           activeRecognition = null;
           try { r.stop(); } catch (e) {}
         }
         micBtn.classList.remove("vv-listening");
+        if (input) input.placeholder = getUi().placeholder;
         var textToSend = input.value.trim();
         if (shouldSend && textToSend) {
           sendMessage(textToSend);
         }
       }
+
+      stopMicIfActive = function () {
+        if (wantListening || activeRecognition || silenceTimer) {
+          finishVoiceInput(false);
+        }
+      };
 
       function scheduleAutoSend() {
         clearSilenceTimer();
@@ -1072,22 +1087,17 @@
         }, SILENCE_SEND_MS);
       }
 
-      micBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        if (activeRecognition) {
-          finishVoiceInput(true);
-          return;
-        }
-        stopSpeaking();
-        finalTranscript = "";
-        manualStop = false;
+      function startRecognitionSession() {
+        if (!wantListening || manualStop) return;
         var rec = new SpeechRecognition();
         activeRecognition = rec;
+        sessionFinal = "";
         rec.lang = VOICE_LOCALES[currentLang] || "en-IN";
         rec.continuous = true;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
         micBtn.classList.add("vv-listening");
+        if (input) input.placeholder = getUi().listeningPlaceholder;
 
         rec.onresult = function (event) {
           var interim = "";
@@ -1101,8 +1111,9 @@
               interim += (interim ? " " : "") + piece.trim();
             }
           }
-          finalTranscript = finalized;
-          var combined = (finalTranscript + (interim ? " " + interim : "")).trim();
+          sessionFinal = finalized;
+          var fullFinal = [committedTranscript, sessionFinal].filter(Boolean).join(" ").trim();
+          var combined = [fullFinal, interim].filter(Boolean).join(" ").trim();
           if (combined) {
             input.value = combined;
             resizeInput();
@@ -1110,26 +1121,54 @@
           }
         };
 
-        rec.onerror = function () {
+        rec.onerror = function (ev) {
+          if (ev && ev.error === "no-speech" && wantListening && !manualStop) {
+            return;
+          }
           clearSilenceTimer();
+          wantListening = false;
           micBtn.classList.remove("vv-listening");
+          if (input) input.placeholder = getUi().placeholder;
           activeRecognition = null;
         };
 
         rec.onend = function () {
-          micBtn.classList.remove("vv-listening");
+          if (sessionFinal) {
+            committedTranscript = [committedTranscript, sessionFinal].filter(Boolean).join(" ").trim();
+            sessionFinal = "";
+          }
           activeRecognition = null;
+          if (wantListening && !manualStop) {
+            try {
+              startRecognitionSession();
+              return;
+            } catch (err) {}
+          }
+          micBtn.classList.remove("vv-listening");
+          if (input) input.placeholder = getUi().placeholder;
           if (!manualStop && input.value.trim() && !silenceTimer) {
             scheduleAutoSend();
           }
         };
 
+        rec.start();
+      }
+
+      micBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (wantListening || activeRecognition) {
+          finishVoiceInput(true);
+          return;
+        }
+        stopSpeaking();
+        committedTranscript = input.value.trim();
+        sessionFinal = "";
+        manualStop = false;
+        wantListening = true;
         try {
-          rec.start();
+          startRecognitionSession();
         } catch (err) {
-          clearSilenceTimer();
-          micBtn.classList.remove("vv-listening");
-          activeRecognition = null;
+          finishVoiceInput(false);
         }
       });
     }
@@ -1625,6 +1664,7 @@
       var text = (typeof overrideText === "string" ? overrideText : input.value).trim();
       if (!text || sending) return;
 
+      stopMicIfActive();
       stopSpeaking();
       opened = true;
       panel.classList.add("vv-open");
@@ -1670,6 +1710,21 @@
           var raw = "";
           var shown = "";
           var botEl = null;
+          var rafId = null;
+
+          function flushStreamRender() {
+            rafId = null;
+            if (!shown) return;
+            if (!botEl) {
+              hideTyping();
+              botEl = appendMessage(shown, "bot");
+            } else {
+              botEl.innerHTML = renderMessageHtml(shown);
+              if (botEl.querySelector(".vv-table-wrap")) botEl.classList.add("vv-msg-wide");
+            }
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+          }
+
           while (true) {
             var chunk = await reader.read();
             if (chunk.done) break;
@@ -1678,18 +1733,20 @@
             var visible = sepAt === -1 ? raw : raw.slice(0, sepAt);
             if (visible && visible !== shown) {
               shown = visible;
-              if (!botEl) {
-                hideTyping();
-                botEl = appendMessage(visible, "bot");
-              } else {
-                botEl.innerHTML = renderMessageHtml(visible);
-                // A table can appear mid-stream: switch to the wide layout then.
-                if (botEl.querySelector(".vv-table-wrap")) botEl.classList.add("vv-msg-wide");
+              if (!rafId) {
+                rafId = window.requestAnimationFrame(flushStreamRender);
               }
-              scrollToBottom(false);
             }
           }
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
           raw += decoder.decode();
+          var finalSepAt = raw.indexOf(SEP);
+          var finalVisible = finalSepAt === -1 ? raw : raw.slice(0, finalSepAt);
+          if (finalVisible && finalVisible !== shown) shown = finalVisible;
+          if (shown) flushStreamRender();
           hideTyping();
           if (!botEl) appendMessage(getUi().errorGeneric, "bot");
           if (botEl && shown) {
