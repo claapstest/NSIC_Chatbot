@@ -1077,6 +1077,11 @@
         clearSilenceTimer();
         manualStop = true;
         wantListening = false;
+        var textToSend = input.value.trim();
+        committedTranscript = "";
+        sessionFinal = "";
+        input.value = "";
+        resizeInput();
         if (activeRecognition) {
           var r = activeRecognition;
           activeRecognition = null;
@@ -1084,7 +1089,6 @@
         }
         micBtn.classList.remove("vv-listening");
         if (input) input.placeholder = getUi().placeholder;
-        var textToSend = input.value.trim();
         if (shouldSend && textToSend) {
           sendMessage(textToSend);
         }
@@ -1116,6 +1120,7 @@
         if (input) input.placeholder = getUi().listeningPlaceholder;
 
         rec.onresult = function (event) {
+          if (!wantListening || manualStop) return;
           var interim = "";
           var finalized = "";
           for (var i = 0; i < event.results.length; i++) {
